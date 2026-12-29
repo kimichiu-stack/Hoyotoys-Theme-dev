@@ -949,25 +949,6 @@
         grid-area: leftB;
       }
 
-      /* Pin glyphs to the content edge of the 44px bookend; keep the full tap target.
-         2026-10-09 修正:原来只写一个类名(0,1,0),被主题里
-         `.menu-drawer-container .header__icon--summary`(0,2,0)给的
-         `justify-content: center; padding: var(--padding-lg)` 压掉,
-         所以图标一直是"居中 + 带内边距",看着没左对齐。
-         注意:同特异性不够 —— 编译产物里本段在主题那条规则**之前**,打平就是主题赢,
-         所以这里补上祖先 .menu-drawer-container 提到(0,3,0),且与主题同上下文。 */
-      .menu-drawer-container .header__icon--menu.header__icon--menu {
-        justify-content: flex-start;
-        padding-inline: 0;
-      }
-
-      /* .header-drawer-icon 自带 margin: auto;在 flex 行里 auto 外边距会吃掉
-         剩余空间继续把图标居中,所以要把行内方向的 auto 去掉(纵向保留,继续垂直居中)。 */
-      .header__icon--summary.header__icon--menu .header-drawer-icon {
-        margin-inline-start: 0;
-        margin-inline-end: auto;
-      }
-
       header-actions {
         grid-area: rightB;
         justify-content: flex-end;
@@ -1005,20 +986,6 @@
 
     .search-action {
       grid-area: leftB;
-    }
-
-    /* Pin glyphs to the content edge of the 44px bookend; keep the full tap target.
-       2026-10-09 修正:与上面 @media 块里的同一处保持一致 —— 单类名压不过主题的
-       `.menu-drawer-container .header__icon--summary`(0,2,0),这里补上祖先提到(0,3,0),
-       并把 .header-drawer-icon 的 margin:auto 关掉。 */
-    .menu-drawer-container .header__icon--menu.header__icon--menu {
-      justify-content: flex-start;
-      padding-inline: 0;
-    }
-
-    .header__icon--summary.header__icon--menu .header-drawer-icon {
-      margin-inline-start: 0;
-      margin-inline-end: auto;
     }
 
     header-actions {

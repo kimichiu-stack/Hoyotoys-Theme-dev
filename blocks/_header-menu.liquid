@@ -1372,6 +1372,31 @@
     },
     {
       "type": "select",
+      "id": "mobile_menu_style",
+      "label": "t:settings.media_type_mobile",
+      "info": "t:info.media_type_info",
+      "options": [
+        {
+          "value": "text",
+          "label": "t:options.none"
+        },
+        {
+          "value": "collection_images",
+          "label": "t:options.collection_images"
+        },
+        {
+          "value": "featured_products",
+          "label": "t:options.featured_products"
+        },
+        {
+          "value": "featured_collections",
+          "label": "t:options.featured_collections"
+        }
+      ],
+      "default": "featured_products"
+    },
+    {
+      "type": "select",
       "id": "featured_products_aspect_ratio",
       "label": "t:settings.image_ratio",
       "options": [
@@ -1389,7 +1414,7 @@
         }
       ],
       "default": "4 / 5",
-      "visible_if": "{{ block.settings.menu_style == 'featured_products' }}"
+      "visible_if": "{{ block.settings.menu_style == 'featured_products' or block.settings.mobile_menu_style == 'featured_products' }}"
     },
     {
       "type": "select",
@@ -1410,7 +1435,7 @@
         }
       ],
       "default": "16 / 9",
-      "visible_if": "{{ block.settings.menu_style == 'featured_collections' }}"
+      "visible_if": "{{ block.settings.menu_style == 'featured_collections' or block.settings.mobile_menu_style == 'featured_collections' }}"
     },
     {
       "type": "range",
@@ -1421,7 +1446,7 @@
       "step": 1,
       "unit": "px",
       "default": 0,
-      "visible_if": "{{ block.settings.menu_style != 'text' }}"
+      "visible_if": "{{ block.settings.menu_style != 'text' or block.settings.mobile_menu_style != 'text' }}"
     },
     {
       "type": "header",

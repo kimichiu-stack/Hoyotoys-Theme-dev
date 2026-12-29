@@ -357,6 +357,7 @@
     "media_overlay": "媒体文件叠加",
     "media_position": "媒体文件位置",
     "media_type": "媒体文件类型",
+    "media_type_mobile": "手机端媒体文件类型",
     "media_width": "媒体文件宽度",
     "menu": "菜单",
     "mobile_columns": "移动设备列数",

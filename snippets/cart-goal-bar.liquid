@@ -1,0 +1,56 @@
+{%- doc -%}
+  Free shipping goal bar for the cart drawer.
+
+  Shows how far the cart still is from the free shipping threshold, and fills the bar
+  as the cart grows. Everything is set in Theme settings → Cart drawer, and the bar
+  re-renders together with the rest of the drawer whenever the cart changes, because
+  it lives inside `cart-items-component`'s children.
+
+  @param {number} [threshold] - Threshold in cents, overriding the theme setting.
+{%- enddoc -%}
+
+{%- liquid
+  assign threshold = threshold | default: settings.cart_free_shipping_threshold | times: 100 | round
+  assign cart_total = cart.total_price
+-%}
+
+{%- if settings.cart_show_goal_bar and threshold > 0 -%}
+  {%- liquid
+    assign remaining = threshold | minus: cart_total
+    assign ratio = cart_total | times: 100.0 | divided_by: threshold | round
+
+    assign reached = false
+    if remaining <= 0
+      assign reached = true
+      assign ratio = 100
+    endif
+
+    if ratio > 100
+      assign ratio = 100
+    endif
+  -%}
+
+  <div class="cart-goal{% if reached %} cart-goal--reached{% endif %}">
+    <p class="cart-goal__text">
+      {%- if reached -%}
+        {{ settings.cart_goal_message_done }}
+      {%- else -%}
+        {%- capture remaining_html -%}
+          <strong class="cart-goal__amount">{{ remaining | money }}</strong>
+        {%- endcapture -%}
+        {%- assign message = settings.cart_goal_message | replace: '{remaining}', remaining_html -%}
+        {{- message | replace: 'FREE', '<strong class="cart-goal__free">FREE</strong>' -}}
+      {%- endif -%}
+    </p>
+
+    <div class="cart-goal__track">
+      <span class="cart-goal__fill" style="--cart-goal-progress: {{ ratio }}%;">
+        {%- if settings.cart_goal_show_icon -%}
+          <span class="cart-goal__icon">
+            {%- render 'icon-or-image', icon: 'truck', width: 18, class_name: 'cart-goal__truck' -%}
+          </span>
+        {%- endif -%}
+      </span>
+    </div>
+  </div>
+{%- endif -%}

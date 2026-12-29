@@ -470,7 +470,7 @@ export class ProductCard extends ProductCardLink {
 
     this.#hiddenSlidePreview++;
     this.resetVariant.cancel();
-    slideshow.select({ id }, undefined, { animate: false });
+    slideshow.select({ id }, undefined, { animate: true });
   }
 
   /**
@@ -495,7 +495,7 @@ export class ProductCard extends ProductCardLink {
     } else if (hoverSlideId && !this.variantPicker?.selectedOption) {
       this.#previewHiddenSlide(slideshow, hoverSlideId);
     } else {
-      slideshow.next(undefined, { animate: false });
+      slideshow.next(undefined, { animate: true });
       setTimeout(() => this.#preloadNextPreviewImage());
     }
   }
@@ -544,7 +544,7 @@ export class ProductCard extends ProductCardLink {
 
     if (!this.variantPicker) {
       if (!slideshow) return;
-      slideshow.previous(undefined, { animate: false });
+      slideshow.previous(undefined, { animate: true });
     } else {
       this.#resetVariant();
     }
@@ -562,7 +562,7 @@ export class ProductCard extends ProductCardLink {
     if (this.variantPicker?.selectedOption) {
       const id = this.variantPicker.selectedOption.dataset.optionMediaId;
       if (id) {
-        slideshow.select({ id }, undefined, { animate: false });
+        slideshow.select({ id }, undefined, { animate: true });
         return;
       }
     }
@@ -571,12 +571,12 @@ export class ProductCard extends ProductCardLink {
     const initialSlide = slideshow.initialSlide;
     const slideId = initialSlide?.getAttribute('slide-id');
     if (initialSlide && slideshow.slides?.includes(initialSlide) && slideId) {
-      slideshow.select({ id: slideId }, undefined, { animate: false });
+      slideshow.select({ id: slideId }, undefined, { animate: true });
       return;
     }
 
     // No valid initial slide or selected variant - go to previous
-    slideshow.previous(undefined, { animate: false });
+    slideshow.previous(undefined, { animate: true });
   };
 
   /**

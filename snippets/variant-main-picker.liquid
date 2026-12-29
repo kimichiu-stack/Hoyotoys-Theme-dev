@@ -58,7 +58,13 @@
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
 
-          if swatch_count > 0 and block_settings.show_swatches
+          assign opt_name_lower = product_option.name | downcase
+          assign is_color_name = false
+          if opt_name_lower contains 'style' or opt_name_lower contains 'color' or opt_name_lower contains 'farbe'
+            assign is_color_name = true
+          endif
+
+          if block_settings.show_swatches and swatch_count > 0 or is_color_name
             if block_settings.variant_style == 'dropdown'
               assign variant_style = 'swatch_dropdown'
             else
@@ -120,8 +126,26 @@
                   assign option_value_sold_out = true
                 endif
               %}
-              <label
-                class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}"
+              {%- liquid
+                assign featured_media = product_option_value.variant.featured_media
+                if featured_media == blank and product_option_value.product_url
+                  assign featured_media = product_option_value.variant.product.featured_media
+                endif
+                if featured_media == blank
+                  assign fallback_option_key = 'option' | append: product_option.position
+                  for candidate_variant in product_resource.variants
+                    if candidate_variant[fallback_option_key] == product_option_value.name and candidate_variant.featured_media
+                      assign featured_media = candidate_variant.featured_media
+                      break
+                    endif
+                  endfor
+                endif
+                assign use_swatch = false
+                if featured_media != blank or product_option_value.swatch.color != blank or product_option_value.swatch.image != blank
+                  assign use_swatch = true
+                endif
+              -%}              <label
+                class="variant-option__button-label{% if variant_style == 'swatch' and use_swatch %} variant-option__button-label--has-swatch{% endif %}"
               >
                 <input
                   type="radio"
@@ -158,13 +182,40 @@
                     if featured_media == blank and product_option_value.product_url
                       assign featured_media = product_option_value.variant.product.featured_media
                     endif
+
+                    # 兜底:当某个选项取值只存在于特定组合里时(Liquid 的
+                    # product_option_value.variant 会是 nil),上面两行都拿不到图,
+                    # 例如 option "Style" 的取值 "Display Frame" 只在
+                    # option "Display frame" = "Display frame only (...)" 时存在。
+                    # 这时按取值名去找同名变体,用它的图。
+                    # 刻意不要求 variant.available:售罄 / 预售商品同样要能显示选项图,
+                    # 否则 swatch.liquid 的三个分支全落空,色板会渲染成一个空白方块。
+                    if featured_media == blank
+                      assign fallback_option_key = 'option' | append: product_option.position
+                      for candidate_variant in product_resource.variants
+                        if candidate_variant[fallback_option_key] == product_option_value.name and candidate_variant.featured_media
+                          assign featured_media = candidate_variant.featured_media
+                          break
+                        endif
+                      endfor
+                    endif
                   %}
 
-                  {% render 'swatch',
-                    swatch: product_option_value.swatch,
-                    variant_image: featured_media,
-                    mode: 'unscaled'
-                  %}
+                  {%- if use_swatch -%}
+                    {% render 'swatch',
+                      swatch: product_option_value.swatch,
+                      variant_image: featured_media,
+                      mode: 'unscaled'
+                    %}
+                  {%- else -%}
+                    {%- comment -%} 无图无颜色:用主题原生按钮样式(pill + text) {%- endcomment -%}
+                    {% if product_option_value.available == true %}
+                      <span class="variant-option__button-label__pill" data-key="variant-option-pill"></span>
+                    {% endif %}
+                    <span class="variant-option__button-label__text" data-key="variant-option-text">
+                      {{- product_option_value | escape -}}
+                    </span>
+                  {%- endif -%}
                 {% else %}
                   {% if option_value_available == true %}
                     <span

@@ -1,0 +1,797 @@
+{%- doc -%}
+  HOYO SLIDE — a self-contained slideshow, structured after the Impact theme.
+
+  Structure
+    <hoyo-slideshow>            custom element = carousel engine (stacked cross-fade)
+      .hoyo-slideshow__track    holds the slides
+        .content-over-media     one slide (block: blocks/hoyo-slide-item.liquid)
+      .hoyo-slideshow__arrow    prev / next
+      .hoyo-slideshow__dots     page dots
+
+  Height model (the whole point)
+    --auto                   the media stays in normal flow ⇒ the IMAGE decides the
+                             height. Width is always 100%, height = width / ratio:
+                             no crop, no empty bands, composition locked while resizing.
+    --sm / --md / --lg / --fill
+                             fixed container height; the media fills it with
+                             object-fit: cover | contain (section setting 图片适应方式).
+
+  Alignment
+    vertical  (顶部/居中/底部)  → --hoyo-v    → content layer align-items
+    horizontal(左/中/右)        → --hoyo-h    → content layer justify-items
+                                              + text-align / auto margins on children
+    The two axes are separate on purpose: align-items means "vertical" inside a grid
+    but "horizontal" inside a flex column, so one shared variable would make content
+    move diagonally.
+{%- enddoc -%}
+
+{%- liquid
+  assign s = section.settings
+  assign root_classes = 'hoyo-slideshow'
+  if s.section_width == 'full-width'
+    assign root_classes = root_classes | append: ' hoyo-slideshow--full-width'
+  else
+    assign root_classes = root_classes | append: ' hoyo-slideshow--page-width'
+  endif
+  if s.rounded
+    assign root_classes = root_classes | append: ' hoyo-slideshow--rounded'
+  endif
+-%}
+
+<hoyo-slideshow
+  class="{{ root_classes }}"
+  data-autoplay="{{ s.autoplay }}"
+  data-speed="{{ s.autoplay_speed }}"
+  data-transition="{{ s.transition }}"
+  data-loop="{{ s.loop }}"
+  style="--hoyo-duration: {{ s.transition_speed }}ms; --hoyo-gutter: {{ s.gutter }}px; --hoyo-content-width: {{ s.content_max_width }}px;"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="{{ s.accessibility_label }}"
+  tabindex="0"
+>
+  <div class="hoyo-slideshow__track" data-hoyo-track>
+    {% content_for 'blocks' %}
+  </div>
+
+  {%- if s.show_arrows -%}
+    <button type="button" class="hoyo-slideshow__arrow hoyo-slideshow__arrow--prev" data-hoyo-prev aria-label="上一张">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button type="button" class="hoyo-slideshow__arrow hoyo-slideshow__arrow--next" data-hoyo-next aria-label="下一张">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  {%- endif -%}
+
+  {%- if s.show_dots -%}
+    <div class="hoyo-slideshow__dots" data-hoyo-dots></div>
+  {%- endif -%}
+</hoyo-slideshow>
+
+{% stylesheet %}
+  /* ==========================================================================
+     1. Root
+     ========================================================================== */
+  .hoyo-slideshow {
+    position: relative;
+    display: block;
+  }
+
+  /* ==========================================================================
+     2. Slide engine — slides stacked in one cell, cross-faded
+        (stacking, not scrolling: looping is trivial and transitions are pure CSS)
+     ========================================================================== */
+  .hoyo-slideshow__track {
+    display: grid;
+  }
+
+  .hoyo-slideshow__track > .content-over-media {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: none;
+    transition:
+      opacity var(--hoyo-duration, 600ms) ease,
+      transform var(--hoyo-duration, 600ms) ease,
+      visibility 0s linear var(--hoyo-duration, 600ms);
+    will-change: opacity, transform;
+  }
+
+  .hoyo-slideshow__track > .content-over-media[data-active='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    z-index: 1;
+    transition-delay: 0s, 0s, 0s;
+  }
+
+  /* Transition effects — applied to the INACTIVE slide only, so the active slide
+     can never be left scaled/offset (that was a real bug: equal specificity meant
+     the effect rule won and the active slide stayed transformed). */
+  .hoyo-slideshow[data-transition='zoom'] .content-over-media:not([data-active='true']) {
+    transform: scale(1.06);
+  }
+
+  .hoyo-slideshow[data-transition='slide'] .content-over-media:not([data-active='true']) {
+    transform: translateX(8%);
+  }
+
+  .hoyo-slideshow[data-transition='up'] .content-over-media:not([data-active='true']) {
+    transform: translateY(10%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hoyo-slideshow__track > .content-over-media {
+      transition-duration: 1ms;
+    }
+
+    .hoyo-slideshow .content-over-media {
+      transform: none !important;
+    }
+  }
+
+  /* ==========================================================================
+     3. Slide container + height model
+     ========================================================================== */
+  .content-over-media {
+    position: relative;
+    display: grid;
+    grid-template-areas: 'media';
+    place-items: center;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .content-over-media--rounded {
+    border-radius: 12px;
+  }
+
+  .content-over-media--auto {
+    height: auto;
+    min-height: 0;
+  }
+
+  .content-over-media--sm {
+    height: 30svh;
+  }
+
+  .content-over-media--md {
+    height: 45svh;
+  }
+
+  .content-over-media--lg {
+    height: 60svh;
+  }
+
+  .content-over-media--fill {
+    height: 100svh;
+  }
+
+  @media screen and (min-width: 750px) {
+    .content-over-media--sm {
+      height: 40svh;
+    }
+
+    .content-over-media--md {
+      height: 55svh;
+    }
+
+    .content-over-media--lg {
+      height: 70svh;
+    }
+  }
+
+  /* ==========================================================================
+     4. Media
+     ========================================================================== */
+  .content-over-media__media {
+    grid-area: media;
+    display: block;
+    width: 100%;
+  }
+
+  .content-over-media__picture {
+    display: block;
+    width: 100%;
+  }
+
+  .content-over-media__image,
+  .content-over-media__video,
+  .content-over-media__placeholder {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: none;
+  }
+
+  .content-over-media__placeholder {
+    background: rgb(var(--color-foreground-rgb, 0 0 0) / 0.06);
+  }
+
+  /* fixed heights only: the media fills the box */
+  .content-over-media:not(.content-over-media--auto) .content-over-media__media,
+  .content-over-media:not(.content-over-media--auto) .content-over-media__picture {
+    height: 100%;
+  }
+
+  .content-over-media:not(.content-over-media--auto) .content-over-media__image,
+  .content-over-media:not(.content-over-media--auto) .content-over-media__video {
+    height: 100%;
+    object-fit: var(--content-over-media-fit, cover);
+    object-position: center center;
+  }
+
+  /* ==========================================================================
+     5. Overlay
+     ========================================================================== */
+  .content-over-media__overlay {
+    grid-area: media;
+    align-self: stretch;
+    justify-self: stretch;
+    z-index: 1;
+    background: rgb(0 0 0 / var(--content-over-media-overlay, 0));
+    pointer-events: none;
+  }
+
+  /* ==========================================================================
+     6. Content layer — placement, inset, max width
+     ========================================================================== */
+  .content-over-media__content {
+    /* alignment intent, see the position classes below */
+    --hoyo-v: center;
+    --hoyo-h: center;
+    --hoyo-text: center;
+
+    grid-area: media;
+    align-self: stretch;
+    justify-self: stretch;
+    z-index: 2;
+    display: grid;
+    align-items: var(--hoyo-v) !important;
+    justify-items: var(--hoyo-h) !important;
+    width: 100%;
+    box-sizing: border-box;
+    padding-block: clamp(16px, 4vw, 48px);
+    pointer-events: none;
+  }
+
+  /* left/right inset: follow the theme's page margin so the content lines up with
+     the header; the section setting acts as the minimum / fallback */
+  .content-over-media__content {
+    padding-inline: var(--page-margin, var(--hoyo-gutter, 24px)) !important;
+  }
+
+  .hoyo-slideshow--full-width .content-over-media__content {
+    padding-inline: var(--hoyo-gutter, 24px) !important;
+  }
+
+  .content-over-media__content > * {
+    pointer-events: auto;
+  }
+
+  .content-over-media__content-inner {
+    width: 100%;
+    max-width: var(--hoyo-content-width, var(--narrow-page-width, 90rem));
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* vertical position → --hoyo-v */
+  .content-over-media__content--v-top {
+    --hoyo-v: start;
+  }
+
+  .content-over-media__content--v-center {
+    --hoyo-v: center;
+  }
+
+  .content-over-media__content--v-bottom {
+    --hoyo-v: end;
+  }
+
+  /* horizontal alignment → --hoyo-h + --hoyo-text */
+  .content-over-media__content--h-left {
+    --hoyo-h: start;
+    --hoyo-text: left;
+  }
+
+  .content-over-media__content--h-center {
+    --hoyo-h: center;
+    --hoyo-text: center;
+  }
+
+  .content-over-media__content--h-right {
+    --hoyo-h: end;
+    --hoyo-text: right;
+  }
+
+  /* ==========================================================================
+     7. Alignment takeover — theme blocks nest their own wrappers
+        (group-block-content > group-block > shopify-block > block), so instead of
+        depending on nesting depth or flex axis we use two axis-agnostic tools:
+          text-align          (works regardless of flex direction)
+          margin-inline: auto (works for flex items as well)
+     ========================================================================== */
+  .content-over-media__content-inner * {
+    text-align: var(--hoyo-text, center) !important;
+  }
+
+  .content-over-media__content-inner .shopify-block,
+  .content-over-media__content-inner .group-block,
+  .content-over-media__content-inner .group-block-content {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .content-over-media__content-inner a,
+  .content-over-media__content-inner button,
+  .content-over-media__content-inner .button,
+  .content-over-media__content-inner .shopify-block,
+  .content-over-media__content-inner img,
+  .content-over-media__content-inner svg {
+    max-width: 100%;
+  }
+
+  .content-over-media__content--h-center .content-over-media__content-inner a,
+  .content-over-media__content--h-center .content-over-media__content-inner button,
+  .content-over-media__content--h-center .content-over-media__content-inner .button,
+  .content-over-media__content--h-center .content-over-media__content-inner .shopify-block,
+  .content-over-media__content--h-center .content-over-media__content-inner img,
+  .content-over-media__content--h-center .content-over-media__content-inner svg {
+    margin-inline: auto !important;
+  }
+
+  .content-over-media__content--h-left .content-over-media__content-inner a,
+  .content-over-media__content--h-left .content-over-media__content-inner button,
+  .content-over-media__content--h-left .content-over-media__content-inner .button,
+  .content-over-media__content--h-left .content-over-media__content-inner .shopify-block,
+  .content-over-media__content--h-left .content-over-media__content-inner img,
+  .content-over-media__content--h-left .content-over-media__content-inner svg {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
+
+  .content-over-media__content--h-right .content-over-media__content-inner a,
+  .content-over-media__content--h-right .content-over-media__content-inner button,
+  .content-over-media__content--h-right .content-over-media__content-inner .button,
+  .content-over-media__content--h-right .content-over-media__content-inner .shopify-block,
+  .content-over-media__content--h-right .content-over-media__content-inner img,
+  .content-over-media__content--h-right .content-over-media__content-inner svg {
+    margin-left: auto !important;
+    margin-right: 0 !important;
+  }
+
+  /* ==========================================================================
+     8. Controls
+     ========================================================================== */
+  .hoyo-slideshow__arrow {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.85);
+    color: #111;
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .hoyo-slideshow__arrow:hover {
+    background: #fff;
+  }
+
+  .hoyo-slideshow__arrow--prev {
+    left: 12px;
+  }
+
+  .hoyo-slideshow__arrow--next {
+    right: 12px;
+  }
+
+  .hoyo-slideshow__dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    z-index: 3;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .hoyo-slideshow__dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.5);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  .hoyo-slideshow__dot[aria-current='true'] {
+    width: 22px;
+    background: #fff;
+  }
+
+  @media screen and (max-width: 749px) {
+    .hoyo-slideshow__arrow {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+  /* 箭头:桌面端悬停才显示;触屏/窄屏不显示(2026-10-13 店主需求)
+     另外补一条 [hidden]:JS 在"非循环 + 到头"时会加 hidden 属性,
+     但上面 .hoyo-slideshow__arrow 的 display:grid 会盖掉浏览器默认的
+     [hidden]{display:none} ⇒ 必须显式补回来,否则到头时箭头不消失。 */
+  .hoyo-slideshow__arrow {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease,
+      background-color 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+
+  .hoyo-slideshow:hover .hoyo-slideshow__arrow,
+  .hoyo-slideshow:focus-within .hoyo-slideshow__arrow,
+  .hoyo-slideshow__arrow:focus-visible {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .hoyo-slideshow__arrow[hidden] {
+    display: none !important;
+  }
+
+  /* 触屏设备(含大屏平板)不显示箭头 */
+  @media (hover: none), (pointer: coarse) {
+    .hoyo-slideshow__arrow {
+      display: none !important;
+    }
+  }
+
+  /* 窄屏也不显示 */
+  @media screen and (max-width: 749px) {
+    .hoyo-slideshow__arrow {
+      display: none !important;
+    }
+  }
+  /* 通配对齐接管(2026-10-13):主题每个块自带的 wrapper 可能自己把内容推到右/居中,
+     只有 margin auto 治不了 ⇒ 这里对内容区**所有后代**统一压平:
+       align-items     —— 在 column flex 里就是"横向",所以用 --hoyo-h
+       justify-content —— 统一从 start 开始,避免 wrapper 自己靠右
+       text-align      —— 与轴向无关,文字单独控
+     (row flex 时 align-items 变成纵向,用 start/center/end 也合法,无副作用) */
+  .content-over-media__content-inner * {
+    align-items: var(--hoyo-h, center) !important;
+    justify-content: flex-start !important;
+    text-align: var(--hoyo-text, center) !important;
+  }
+  /* 滑动交互:横向手势由组件接管,纵向仍可正常滚动页面(2026-10-13) */
+  .hoyo-slideshow {
+    touch-action: pan-y;
+  }
+
+  /* 手机端样式微调 */
+  @media screen and (max-width: 749px) {
+    .content-over-media__content {
+      padding-block: 12px 34px;
+      padding-inline: 12px !important;
+    }
+
+    .content-over-media__content-inner {
+      gap: 0.5rem;
+    }
+
+    .hoyo-slideshow__dots {
+      bottom: 10px;
+      gap: 8px;
+    }
+
+    .hoyo-slideshow__dot {
+      width: 7px;
+      height: 7px;
+    }
+
+    .hoyo-slideshow__dot[aria-current='true'] {
+      width: 18px;
+    }
+  }
+  /* 媒体区域禁止原生拖拽/选中,避免干扰滑动;内容文字仍可选中 */
+  .content-over-media__media,
+  .content-over-media__picture,
+  .content-over-media__image,
+  .content-over-media__video {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class HoyoSlideshow extends HTMLElement {
+    connectedCallback() {
+      this.track = this.querySelector('[data-hoyo-track]');
+      this.slides = this.track ? Array.from(this.track.children) : [];
+      if (!this.track || this.slides.length === 0) return;
+
+      this.dotsContainer = this.querySelector('[data-hoyo-dots]');
+      this.prevButton = this.querySelector('[data-hoyo-prev]');
+      this.nextButton = this.querySelector('[data-hoyo-next]');
+      this.speed = (parseFloat(this.dataset.speed) || 6) * 1000;
+      this.autoplay = this.dataset.autoplay === 'true' && this.slides.length > 1;
+      this.loop = this.dataset.loop !== 'false';
+      this.index = Math.max(0, this.slides.findIndex((slide) => slide.dataset.active === 'true'));
+
+      this.buildDots();
+      this.bind();
+      this.render();
+      this.startAutoplay();
+    }
+
+    buildDots() {
+      if (!this.dotsContainer) return;
+      this.dotsContainer.innerHTML = '';
+      this.slides.forEach((slide, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'hoyo-slideshow__dot';
+        dot.setAttribute('aria-label', String(index + 1));
+        dot.addEventListener('click', () => this.goTo(index));
+        this.dotsContainer.appendChild(dot);
+      });
+      this.dots = Array.from(this.dotsContainer.children);
+    }
+
+    bind() {
+      if (this.prevButton) this.prevButton.addEventListener('click', () => this.step(-1));
+      if (this.nextButton) this.nextButton.addEventListener('click', () => this.step(1));
+
+      // 滑动 / 拖拽切换(触屏与鼠标都有效)
+      let startX = 0;
+      let startY = 0;
+      let pointerDown = false;
+
+      this.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        // 点在交互元素上就交给它们处理,不要进入拖拽(否则指针捕获会吞掉 click)
+        if (event.target.closest('button, a, input, select, textarea, [role="button"]')) return;
+        pointerDown = true;
+        // 指针捕获:鼠标移出元素后 pointerup 仍会回到这里(桌面拖拽必需)
+        if (this.setPointerCapture) {
+          try {
+            this.setPointerCapture(event.pointerId);
+          } catch (error) {
+            /* 某些浏览器在无活动指针时会抛错,忽略即可 */
+          }
+        }
+        startX = event.clientX;
+        startY = event.clientY;
+        this.stopAutoplay();
+      });
+
+      this.addEventListener('pointerup', (event) => {
+        if (!pointerDown) return;
+        pointerDown = false;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          this.step(dx < 0 ? 1 : -1);
+        }
+        this.startAutoplay();
+      });
+
+      this.addEventListener('dragstart', (event) => event.preventDefault());
+
+      this.addEventListener('pointercancel', () => {
+        pointerDown = false;
+        this.startAutoplay();
+      });
+
+      this.addEventListener('keydown', (event) => {        if (event.key === 'ArrowLeft') this.step(-1);
+        if (event.key === 'ArrowRight') this.step(1);
+      });
+
+      ['pointerenter', 'focusin', 'touchstart'].forEach((event) =>
+        this.addEventListener(event, () => this.stopAutoplay(), { passive: true })
+      );
+      ['pointerleave', 'focusout'].forEach((event) =>
+        this.addEventListener(event, () => this.startAutoplay())
+      );
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) this.stopAutoplay();
+        else this.startAutoplay();
+      });
+    }
+
+    goTo(index) {
+      const count = this.slides.length;
+      if (count === 0) return;
+      this.index = this.loop
+        ? ((index % count) + count) % count
+        : Math.max(0, Math.min(index, count - 1));
+      this.render();
+      this.restartAutoplay();
+    }
+
+    step(direction) {
+      this.goTo(this.index + direction);
+    }
+
+    render() {
+      this.slides.forEach((slide, i) => {
+        const active = i === this.index;
+        slide.dataset.active = String(active);
+        slide.setAttribute('aria-hidden', String(!active));
+      });
+
+      if (this.dots) {
+        this.dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === this.index)));
+      }
+
+      const single = this.slides.length <= 1;
+      if (this.prevButton) this.prevButton.hidden = single || (!this.loop && this.index === 0);
+      if (this.nextButton) {
+        this.nextButton.hidden = single || (!this.loop && this.index === this.slides.length - 1);
+      }
+    }
+
+    startAutoplay() {
+      if (!this.autoplay || this.timer) return;
+      this.timer = setInterval(() => this.goTo(this.index + 1), this.speed);
+    }
+
+    stopAutoplay() {
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
+    }
+
+    restartAutoplay() {
+      if (!this.autoplay) return;
+      this.stopAutoplay();
+      this.startAutoplay();
+    }
+
+    disconnectedCallback() {
+      this.stopAutoplay();
+    }
+  }
+
+  if (!customElements.get('hoyo-slideshow')) {
+    customElements.define('hoyo-slideshow', HoyoSlideshow);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "HOYO SLIDE",
+  "tag": "section",
+  "class": "hoyo-slide-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_size",
+      "label": "图片尺寸",
+      "info": "「自动」= 高度完全跟图片比例(不裁切、不留白);其余为固定高度。",
+      "options": [
+        { "value": "auto", "label": "自动(跟图片比例)" },
+        { "value": "sm", "label": "小" },
+        { "value": "md", "label": "中" },
+        { "value": "lg", "label": "大" },
+        { "value": "fill", "label": "填满屏幕高" }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "select",
+      "id": "media_fit",
+      "label": "图片适应方式",
+      "info": "只在固定高度档位生效;「自动」档永远是完整显示。",
+      "options": [
+        { "value": "cover", "label": "裁切填满" },
+        { "value": "contain", "label": "完整显示(不裁切)" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "分区宽度",
+      "options": [
+        { "value": "page-width", "label": "页面宽度(内容与页头对齐)" },
+        { "value": "full-width", "label": "全宽(内容贴最小边距)" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "内容最大宽度",
+      "info": "内容文字区宽度;默认与页面内容区一致(窄版 1440px),这样左边缘和页头对齐。",
+      "min": 400,
+      "max": 2000,
+      "step": 20,
+      "unit": "px",
+      "default": 1440
+    },
+    {
+      "type": "range",
+      "id": "gutter",
+      "label": "内容最小边距",
+      "info": "屏宽小于页面内容区时生效;屏宽足够时会自动跟页头对齐。",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "transition",
+      "label": "切换动效",
+      "options": [
+        { "value": "fade", "label": "淡入淡出" },
+        { "value": "zoom", "label": "淡入 + 缓慢放大" },
+        { "value": "slide", "label": "横向滑入" },
+        { "value": "up", "label": "自下升起" }
+      ],
+      "default": "fade"
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "label": "动效时长",
+      "min": 200,
+      "max": 1500,
+      "step": 50,
+      "unit": "ms",
+      "default": 600
+    },
+    { "type": "checkbox", "id": "loop", "label": "循环播放", "default": true },
+    { "type": "checkbox", "id": "autoplay", "label": "自动轮播", "default": false },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "自动轮播间隔",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    },
+    { "type": "checkbox", "id": "show_arrows", "label": "显示箭头", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "显示圆点", "default": true },
+    { "type": "checkbox", "id": "rounded", "label": "圆角", "default": false },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "无障碍标签",
+      "default": "幻灯片"
+    }
+  ],
+  "blocks": [{ "type": "hoyo-slide-item" }],
+  "presets": [{ "name": "HOYO SLIDE" }]
+}
+{% endschema %}

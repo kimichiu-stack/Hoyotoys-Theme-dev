@@ -10,7 +10,7 @@
     --badge-inset: max(var(--padding-xs), calc((var(--border-radius) + var(--padding-xs)) * (1 - cos(45deg))));
 
     position: absolute;
-    z-index: var(--layer-flat);
+    z-index: 5; /* hover 第二张图会盖住徽章(2026-10-15) */
   }
 
   .product-badges--bottom-left {

@@ -1,0 +1,101 @@
+{% doc %}
+  搜索弹层里的「最近搜索 / 热门搜索」模块。
+
+  渲染位置:snippets/predictive-search-empty-state.liquid 内部,因此
+  · 输入框为空(主题显示空状态)时才可见 —— 有关键词时主题会把整块空状态换成
+    搜索结果,本模块随之消失,不需要额外的显隐逻辑;
+  · 主题用 morph() 换入空状态 section 的 HTML,JS 渲染出来的最近搜索会被重置 ——
+    assets/search-suggestions.js 会自己识别并重绘,这里不用管。
+
+  数据来源:
+  · 最近搜索:访客浏览器 localStorage(由 assets/search-suggestions.js 读写);
+  · 热门搜索:主题设置 →「搜索弹层」→ 关键词(一行一个,逗号分隔也认)。
+
+  @example
+  {% render 'search-suggestions' %}
+{% enddoc %}
+
+{% liquid
+  # 关键词同时支持"一行一个"和"逗号分隔":先把逗号换成分行标记,再按行拆开。
+  assign trending_raw = settings.search_trending_terms | default: '' | replace: ',', '<br />'
+  assign trending_terms = trending_raw | newline_to_br | split: '<br />'
+  assign recent_limit = settings.search_recent_limit | default: 5
+%}
+
+<div
+  class="search-suggestions"
+  data-search-suggestions
+  data-search-url="{{ routes.search_url }}"
+  data-remove-label="{{ 'content.search_recent_remove' | t }}"
+>
+  {%- if settings.search_show_recent -%}
+    <section class="search-suggestions__block" data-recent-block hidden>
+      <div class="search-suggestions__header">
+        <h2 class="search-suggestions__title">{{ settings.search_recent_heading | default: 'Recent searches' }}</h2>
+        <button type="button" class="search-suggestions__clear button-unstyled" data-recent-clear>
+          {{- settings.search_clear_label | default: 'Clear' -}}
+        </button>
+      </div>
+      <ul
+        class="search-suggestions__recent-list"
+        data-recent-list
+        data-recent-limit="{{ recent_limit }}"
+      ></ul>
+    </section>
+  {%- endif -%}
+
+  {%- if settings.search_show_trending -%}
+    {%- comment -%}
+      Liquid 的 if 条件里不能直接跟过滤器(会报 Expected end_of_string but found pipe),
+      所以先 assign 出干净的值再判断。
+    {%- endcomment -%}
+    {%- assign has_terms = false -%}
+    {%- for term in trending_terms -%}
+      {%- assign check_term = term | strip -%}
+      {%- if check_term != blank -%}
+        {%- assign has_terms = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if has_terms -%}
+      <section class="search-suggestions__block">
+        <div class="search-suggestions__header">
+          <h2 class="search-suggestions__title">{{ settings.search_trending_heading | default: 'Trending searches' }}</h2>
+        </div>
+        <ul class="search-suggestions__trending-list">
+          {%- for term in trending_terms -%}
+            {%- assign clean_term = term | strip -%}
+            {%- if clean_term != blank -%}
+              <li>
+                <a
+                  class="search-suggestions__pill"
+                  href="{{ routes.search_url }}?q={{ clean_term | url_encode }}"
+                >
+                  <span class="svg-wrapper search-suggestions__icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M3 17l6-6 4 4 8-8"
+                        stroke="currentColor"
+                        stroke-width="var(--icon-stroke-width, 1.5)"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M15 7h6v6"
+                        stroke="currentColor"
+                        stroke-width="var(--icon-stroke-width, 1.5)"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <span class="search-suggestions__label">{{ clean_term }}</span>
+                </a>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </section>
+    {%- endif -%}
+  {%- endif -%}
+</div>

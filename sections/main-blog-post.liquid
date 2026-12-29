@@ -1,9 +1,32 @@
-
-
 {% liquid
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
   endif
+
+  # Count sidebar blocks so the two-column layout only turns on when the
+  # merchant has both enabled it and added at least one sidebar block.
+  assign sidebar_count = 0
+  for section_block in section.blocks
+    if section_block.type == 'blog-sidebar'
+      assign sidebar_count = sidebar_count | plus: 1
+    endif
+  endfor
+
+  assign sidebar_active = false
+  if section.settings.enable_sidebar and sidebar_count > 0
+    assign sidebar_active = true
+  endif
+
+  assign sidebar_multi = false
+  if sidebar_count > 1
+    assign sidebar_multi = true
+  endif
+
+  # Defensive defaults: a blank setting would render an invalid CSS value
+  # (e.g. "%") and silently break grid-template-columns.
+  assign sidebar_width_pct = section.settings.sidebar_width | default: 30
+  assign sidebar_gap_px = section.settings.sidebar_gap | default: 48
+  assign sidebar_row_gap_px = section.settings.gap | default: 32
 %}
 
 <div
@@ -13,14 +36,24 @@
   <div
     class="
       spacing-style
-      layout-panel-flex
-      layout-panel-flex--column
       section-content-wrapper
-      mobile-column
+      {%- if sidebar_active %}
+        blog-post-layout{% if section.settings.sidebar_position == 'left' %} blog-post-layout--sidebar-left{% endif %}{% if sidebar_multi %} blog-post-layout--multi-sidebar{% endif %}
+      {%- else %}
+        layout-panel-flex
+        layout-panel-flex--column
+        mobile-column
+      {%- endif %}
     "
     style="
       {% render 'layout-panel-style', settings: section.settings %}
       {% render 'spacing-style', settings: section.settings %}
+      {%- if sidebar_active %}
+        --blog-post-sidebar-width: {{ sidebar_width_pct }}%;
+        --blog-post-sidebar-gap: {{ sidebar_gap_px }}px;
+        --blog-post-row-gap: {{ sidebar_row_gap_px }}px;
+        display: grid;
+      {%- endif %}
     "
   >
     {% content_for 'blocks' %}
@@ -36,7 +69,7 @@
                 {{ comment.content }}
                 <div class="blog-post-comment__author">
                   <span class="blog-post-comment__author-name">{{- comment.author -}}</span>
-                  <span>{{- 'blogs.article.comment_author_separator' | t -}}</span>
+                  <span>{{- 'blog.comment_author_separator' | t -}}</span>
                   <span class="blog-post-comment__date">
                     {{- comment.created_at | time_tag: format: 'date' -}}
                   </span>
@@ -61,10 +94,12 @@
 </script>
 
 {% stylesheet %}
+  /* Left-aligned (was centred with `margin: 0 auto`). */
   .blog-post-comments-container {
     width: 100%;
     max-width: var(--normal-content-width);
-    margin: 0 auto;
+    margin: 0;
+    text-align: left;
   }
 
   .blog-post-comments {
@@ -107,6 +142,82 @@
   .blog-post-comments-pagination a:hover {
     border-bottom: 1px solid var(--color-foreground);
   }
+
+  /* ---- Article + sidebar two-column layout ----
+     `display: grid` is set inline on the wrapper so it cannot be beaten by
+     the theme's own `.section-content-wrapper` flex rules; the column
+     template lives here so media queries can still collapse it. */
+  .section-content-wrapper.blog-post-layout,
+  .section-content-wrapper.blog-post-layout--sidebar-left {
+    /* Static fallback first: if the custom-property value is ever invalid the
+       browser would drop the second declaration entirely, collapsing the grid
+       to a single column. Keeping a literal fallback guarantees two columns. */
+    grid-template-columns: minmax(0, 1fr) 30%;
+    grid-template-columns: minmax(0, 1fr) var(--blog-post-sidebar-width, 30%);
+    column-gap: var(--blog-post-sidebar-gap, 48px);
+    row-gap: var(--blog-post-row-gap, 32px);
+    align-items: start;
+  }
+
+  .section-content-wrapper.blog-post-layout--sidebar-left {
+    grid-template-columns: 30% minmax(0, 1fr);
+    grid-template-columns: var(--blog-post-sidebar-width, 30%) minmax(0, 1fr);
+  }
+
+  /* Article content defaults to the first column... */
+  .blog-post-layout > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .blog-post-layout--sidebar-left > * {
+    grid-column: 2;
+  }
+
+  /* ...except sidebar blocks, which are pinned to their own column.
+     The `:has()` variants cover the case where the block is wrapped in an
+     extra container element (app blocks / wrapper divs). */
+  .blog-post-layout > .blog-sidebar-block,
+  .blog-post-layout > *:has(> .blog-sidebar-block),
+  .blog-post-layout > *:has(.blog-sidebar-block) {
+    grid-column: 2;
+  }
+
+  .blog-post-layout--sidebar-left > .blog-sidebar-block,
+  .blog-post-layout--sidebar-left > *:has(> .blog-sidebar-block),
+  .blog-post-layout--sidebar-left > *:has(.blog-sidebar-block) {
+    grid-column: 1;
+  }
+
+  /* With a single sidebar block, let it span the content rows so it can
+     stick while the article scrolls. Multiple sidebar blocks stack instead. */
+  .blog-post-layout:not(.blog-post-layout--multi-sidebar) > .blog-sidebar-block,
+  .blog-post-layout:not(.blog-post-layout--multi-sidebar) > *:has(> .blog-sidebar-block),
+  .blog-post-layout:not(.blog-post-layout--multi-sidebar) > *:has(.blog-sidebar-block) {
+    grid-row: 1 / span 100;
+  }
+
+  @media screen and (max-width: 749px) {
+    .section-content-wrapper.blog-post-layout,
+    .section-content-wrapper.blog-post-layout--sidebar-left {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .blog-post-layout > *,
+    .blog-post-layout--sidebar-left > * {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .blog-post-layout > .blog-sidebar-block,
+    .blog-post-layout--sidebar-left > .blog-sidebar-block,
+    .blog-post-layout > *:has(.blog-sidebar-block),
+    .blog-post-layout--sidebar-left > *:has(.blog-sidebar-block) {
+      grid-column: 1;
+      grid-row: auto;
+      order: 99;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -130,6 +241,9 @@
     },
     {
       "type": "_blog-post-content"
+    },
+    {
+      "type": "blog-sidebar"
     }
   ],
   "class": "section-wrapper",
@@ -162,6 +276,59 @@
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "header",
+      "content": "Sidebar"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add one \"HOYO Blog sidebar\" block to this section, then turn this on to place it beside the article."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sidebar",
+      "label": "Show sidebar",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "sidebar_position",
+      "label": "Sidebar position",
+      "options": [
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ],
+      "default": "right",
+      "visible_if": "{{ section.settings.enable_sidebar }}"
+    },
+    {
+      "type": "range",
+      "id": "sidebar_width",
+      "label": "Sidebar width",
+      "min": 20,
+      "max": 45,
+      "step": 1,
+      "unit": "%",
+      "default": 30,
+      "visible_if": "{{ section.settings.enable_sidebar }}"
+    },
+    {
+      "type": "range",
+      "id": "sidebar_gap",
+      "label": "Gap between article and sidebar",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48,
+      "visible_if": "{{ section.settings.enable_sidebar }}"
     },
     {
       "type": "header",

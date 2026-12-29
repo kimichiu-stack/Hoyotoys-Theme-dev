@@ -1,0 +1,123 @@
+{%- doc -%}
+  系列商品卡片(series 块里的一个子块)。
+
+  对外契约(类名全部对齐 sections/custom-pop-carousel.liquid 的 CSS):
+    · `.pcarousel__card`     —— 卡片本体;`data-bg` 是给"模糊背景"用的 200px 小图
+                               (assets/custom-pop-carousel.js 直接读这个属性做背景交叉淡入)
+    · `.pcarousel__media`    —— 图片容器(它自带 position: relative,所以角标放在它里面)
+    · `.pcarousel__badge`    —— 右下角角标(如 1/3)
+    · `.pcarousel__caption`  —— 标题 + 按钮
+    · `.pcarousel__title`    —— 标题(桌面端压在图上,移动端在图下方)
+
+  性能取舍:
+    · 图片给 srcset + sizes(按区块设置的一屏张数算),让浏览器只下一档;
+    · loading="lazy" + decoding="async":面板是 display:none 时浏览器不会白下别系列的大图;
+    · 模糊背景用 `data-bg` 的 width:200 小图 —— 放大 + blur(40px) 视觉上完全够,
+      千万别拿原图去模糊(那是 Pop Mart 的做法,也是这个区块的"性能命门")。
+
+  @param {object} block - 本块的 block 对象
+{%- enddoc -%}
+
+{%- liquid
+  assign card_product = block.settings.product
+  assign card_image = card_product.featured_image
+  assign card_title = block.settings.title | default: card_product.title
+  assign card_link = block.settings.link | default: card_product.url
+
+  # 一屏张数来自所属区块的设置(子块读得到 section.settings),用来写 sizes
+  assign per_view = section.settings.per_view_desktop | default: 3 | plus: 0
+  if per_view < 1
+    assign per_view = 3
+  endif
+  assign desktop_vw = 100 | divided_by: per_view
+  assign card_sizes = '(min-width: 990px) ' | append: desktop_vw | append: 'vw, 70vw'
+-%}
+
+<div
+  class="pcarousel__card"
+  data-card
+  {%- if card_image != blank %}
+    data-bg="{{ card_image | image_url: width: 200 }}"
+  {%- endif %}
+  {{ block.shopify_attributes }}
+>
+  <a
+    class="pcarousel__card-link"
+    {% if card_link != blank %}href="{{ card_link }}"{% else %}role="link" aria-disabled="true"{% endif %}
+  >
+    <div class="pcarousel__media">
+      {%- if card_image != blank -%}
+        <img
+          src="{{ card_image | image_url: width: 600 }}"
+          srcset="
+            {{ card_image | image_url: width: 300 }} 300w,
+            {{ card_image | image_url: width: 600 }} 600w,
+            {{ card_image | image_url: width: 900 }} 900w
+          "
+          sizes="{{ card_sizes }}"
+          width="{{ card_image.width }}"
+          height="{{ card_image.height }}"
+          alt="{{ card_image.alt | default: card_title | escape }}"
+          loading="lazy"
+          decoding="async"
+        >
+      {%- else -%}
+        <div class="pcarousel__placeholder">
+          {{- 'product-apparel-1' | placeholder_svg_tag -}}
+        </div>
+      {%- endif -%}
+
+      {%- if block.settings.badge != blank -%}
+        <span class="pcarousel__badge">{{ block.settings.badge | escape }}</span>
+      {%- endif -%}
+    </div>
+
+    <div class="pcarousel__caption">
+      {%- if card_title != blank -%}
+        <h3 class="pcarousel__title">{{ card_title | escape }}</h3>
+      {%- endif -%}
+      {%- if block.settings.cta_label != blank -%}
+        <span class="pcarousel__cta">{{ block.settings.cta_label | escape }}</span>
+      {%- endif -%}
+    </div>
+  </a>
+</div>
+
+{% schema %}
+{
+  "name": "系列商品卡片",
+  "tag": null,
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "商品",
+      "info": "图片、标题、链接都取自这个商品。"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "标题（可选）",
+      "info": "留空则用商品标题。"
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "角标（可选）",
+      "info": "例如 1/3、NEW。"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "按钮文字（可选）",
+      "default": "VIEW MORE"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "链接（可选）",
+      "info": "留空则用商品链接。"
+    }
+  ]
+}
+{% endschema %}

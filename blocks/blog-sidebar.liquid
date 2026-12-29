@@ -1,0 +1,336 @@
+{%- doc -%}
+  Renders the blog article sidebar: an optional "recommended products" list
+  plus a vertical stack of nested theme blocks (product cards, featured
+  collections, menus, text, images, newsletter, ...).
+
+  Add this block inside the "Blog post" section, then turn on "Show sidebar"
+  in that section's settings to place it beside the article content.
+
+  @example
+  {% content_for 'blocks' %}
+{%- enddoc -%}
+
+{% liquid
+  assign recommended_collection = block.settings.recommended_collection
+  assign show_recommended = false
+  if block.settings.show_recommended and recommended_collection != blank
+    assign show_recommended = true
+  endif
+%}
+
+<div
+  class="blog-sidebar-block{% if block.settings.sticky %} blog-sidebar-block--sticky{% endif %}{% if block.settings.hide_on_mobile %} blog-sidebar-block--hide-mobile{% endif %}"
+  style="
+    --blog-sidebar-gap: {{ block.settings.gap }}px;
+    --blog-sidebar-radius: {{ block.settings.border_radius }}px;
+    --blog-sidebar-padding: {{ block.settings.padding }}px;
+    --blog-sidebar-sticky-offset: {{ block.settings.sticky_offset }}px;
+    {%- if block.settings.background_color != blank %}--blog-sidebar-bg: {{ block.settings.background_color }};{% endif -%}
+  "
+  {{ block.shopify_attributes }}
+>
+  {% if show_recommended and block.settings.recommended_position == 'top' %}
+    <div class="blog-sidebar-recommended">
+      {%- if block.settings.recommended_heading != blank -%}
+        <h3 class="blog-sidebar-recommended__heading">{{ block.settings.recommended_heading }}</h3>
+      {%- endif -%}
+      <ul class="blog-sidebar-recommended__list" role="list">
+        {% for product in recommended_collection.products limit: block.settings.recommended_limit %}
+          <li class="blog-sidebar-recommended__item">
+            <a class="blog-sidebar-recommended__link" href="{{ product.url }}">
+              <span class="blog-sidebar-recommended__media">
+                {%- if product.featured_image -%}
+                  {{ product.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', class: 'blog-sidebar-recommended__image', alt: product.title }}
+                {%- endif -%}
+              </span>
+              <span class="blog-sidebar-recommended__info">
+                <span class="blog-sidebar-recommended__title">{{ product.title }}</span>
+                <span class="blog-sidebar-recommended__price">{{ product.price | money }}</span>
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  {% content_for 'blocks' %}
+
+  {% if show_recommended and block.settings.recommended_position == 'bottom' %}
+    <div class="blog-sidebar-recommended">
+      {%- if block.settings.recommended_heading != blank -%}
+        <h3 class="blog-sidebar-recommended__heading">{{ block.settings.recommended_heading }}</h3>
+      {%- endif -%}
+      <ul class="blog-sidebar-recommended__list" role="list">
+        {% for product in recommended_collection.products limit: block.settings.recommended_limit %}
+          <li class="blog-sidebar-recommended__item">
+            <a class="blog-sidebar-recommended__link" href="{{ product.url }}">
+              <span class="blog-sidebar-recommended__media">
+                {%- if product.featured_image -%}
+                  {{ product.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', class: 'blog-sidebar-recommended__image', alt: product.title }}
+                {%- endif -%}
+              </span>
+              <span class="blog-sidebar-recommended__info">
+                <span class="blog-sidebar-recommended__title">{{ product.title }}</span>
+                <span class="blog-sidebar-recommended__price">{{ product.price | money }}</span>
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .blog-sidebar-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--blog-sidebar-gap, 24px);
+    width: 100%;
+    min-width: 0;
+    align-self: start;
+    background: var(--blog-sidebar-bg, transparent);
+    border-radius: var(--blog-sidebar-radius, 0);
+    padding: var(--blog-sidebar-padding, 0);
+  }
+
+  .blog-sidebar-block--sticky {
+    position: sticky;
+    top: var(--blog-sidebar-sticky-offset, 90px);
+  }
+
+  /* When the sidebar is nested inside a Horizon "Group" block -- the usual way
+     to build a 2-column article layout -- the group's content wrapper is only
+     as tall as the sidebar itself, so `position: sticky` has no room to travel
+     and the effect appears dead. Stretching the enclosing group along the row's
+     cross axis makes it as tall as the article, and its `.group-block-content`
+     (height: 100%) then gives the sidebar room to stick again. */
+  .layout-panel-flex--row > .group-block:has(.blog-sidebar-block--sticky) {
+    align-self: stretch;
+  }
+
+  /* ---- Recommended products ---- */
+  .blog-sidebar-recommended__heading {
+    margin: 0 0 var(--margin-md, 12px);
+    font-family: var(--font-heading--family, inherit);
+    font-size: var(--font-size--h5, 1rem);
+    line-height: 1.3;
+    color: var(--color-foreground);
+  }
+
+  .blog-sidebar-recommended__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md, 12px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog-sidebar-recommended__link {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-md, 12px);
+    text-decoration: none;
+    color: var(--color-foreground);
+  }
+
+  .blog-sidebar-recommended__media {
+    flex: 0 0 auto;
+    display: block;
+    width: 64px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: var(--blog-sidebar-radius, 4px);
+    background: rgb(var(--color-foreground-rgb, 0 0 0) / 0.05);
+  }
+
+  .blog-sidebar-recommended__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .blog-sidebar-recommended__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .blog-sidebar-recommended__title {
+    font-size: var(--font-size--body-sm, 0.875rem);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .blog-sidebar-recommended__price {
+    font-size: var(--font-size--body-sm, 0.875rem);
+    color: rgb(var(--color-foreground-rgb, 0 0 0) / var(--opacity-subdued-text, 0.7));
+  }
+
+  .blog-sidebar-recommended__link:hover .blog-sidebar-recommended__title {
+    text-decoration: underline;
+  }
+
+  @media screen and (max-width: 749px) {
+    .blog-sidebar-block--sticky {
+      position: static;
+    }
+
+    .blog-sidebar-block--hide-mobile {
+      display: none;
+    }
+
+    /* Also hide the group that directly wraps the sidebar, so the stacked
+       mobile layout does not reserve an empty gap. Scoped with a direct-child
+       chain so ancestor groups holding the article are never matched. */
+    .group-block:has(> .group-block-content > .blog-sidebar-block--hide-mobile) {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "HOYO Blog sidebar",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Recommended products"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_recommended",
+      "label": "Show recommended products",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "recommended_heading",
+      "label": "Heading",
+      "default": "You may also like",
+      "visible_if": "{{ block.settings.show_recommended }}"
+    },
+    {
+      "type": "collection",
+      "id": "recommended_collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "recommended_limit",
+      "label": "Number of products",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "visible_if": "{{ block.settings.show_recommended }}"
+    },
+    {
+      "type": "select",
+      "id": "recommended_position",
+      "label": "Position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Above sidebar blocks"
+        },
+        {
+          "value": "bottom",
+          "label": "Below sidebar blocks"
+        }
+      ],
+      "default": "top",
+      "visible_if": "{{ block.settings.show_recommended }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between blocks",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Stick to top when scrolling",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "sticky_offset",
+      "label": "Sticky offset from top",
+      "min": 0,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "default": 90,
+      "visible_if": "{{ block.settings.sticky }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_on_mobile",
+      "label": "Hide on mobile",
+      "info": "Hides the sidebar (and its wrapping group) below 750px.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "placeholder": "Default"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "HOYO Blog sidebar"
+    }
+  ]
+}
+{% endschema %}

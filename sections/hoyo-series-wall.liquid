@@ -1,0 +1,396 @@
+{%- comment -%}
+  Section contract.
+  HOYO SERIES WALL — IP / 系列入口墙（参考站 "SERIES" 区块）：
+  每个系列一张漫画贴纸风卡片（可选 Logo 图 → 否则大字代号 + 半调网点底）。
+  @example
+  templates/index.json → "type": "hoyo-series-wall"
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign count = section.blocks.size
+-%}
+
+{%- if count > 0 -%}
+  <section id="hoyo-series-{{ section.id }}" class="hoyo-series" aria-label="{{ s.heading | default: 'Series' | escape }}">
+    <div class="hoyo-shell">
+      <div class="hoyo-section-head">
+        <div class="hoyo-section-head__copy">
+          {%- if s.heading != blank -%}
+            <h2 class="hoyo-section-head__title">{{ s.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if s.subheading != blank -%}
+            <p class="hoyo-section-head__sub">{{ s.subheading | escape }}</p>
+          {%- endif -%}
+        </div>
+        {%- if s.view_all_label != blank -%}
+          <a class="hoyo-btn hoyo-btn--sm" href="{{ s.view_all_link | default: routes.all_products_collection_url }}">
+            {{ s.view_all_label | escape }}
+            <span aria-hidden="true">→</span>
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="hoyo-series__grid" style="--hoyo-series-cols: {{ s.columns | default: 5 }};">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bs = block.settings
+            assign code = bs.code | default: bs.name | slice: 0, 3
+          -%}
+          <a
+            class="hoyo-series__tile"
+            href="{{ bs.link | default: '#' }}"
+            {% if bs.link == blank %}aria-disabled="true"{% endif %}
+            {{ block.shopify_attributes }}
+          >
+            <span class="hoyo-series__art">
+              {%- if bs.image != blank -%}
+                {{
+                  bs.image
+                  | image_url: width: 600
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '300, 450, 600',
+                    sizes: '(min-width: 990px) 19vw, (min-width: 750px) 32vw, 46vw',
+                    alt: bs.name
+                }}
+              {%- else -%}
+                <span class="hoyo-series__code">{{ code | escape }}</span>
+              {%- endif -%}
+              {%- if bs.badge != blank -%}
+                <span class="hoyo-series__badge">{{ bs.badge | escape }}</span>
+              {%- endif -%}
+            </span>
+            <span class="hoyo-series__meta">
+              <span class="hoyo-series__labels">
+                <span class="hoyo-series__name">{{ bs.name | escape }}</span>
+                {%- if bs.tag != blank -%}
+                  <span class="hoyo-series__tag">{{ bs.tag | escape }}</span>
+                {%- endif -%}
+              </span>
+              <span class="hoyo-series__arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .hoyo-series {
+    padding-block: clamp(20px, 2.6vw, 36px) clamp(32px, 4vw, 56px);
+  }
+
+  .hoyo-series__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--hoyo-series-cols, 5), minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .hoyo-series__tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--surface-card, #fff);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 5px 5px 0 var(--hoyo-shadow-card-color);
+    text-decoration: none;
+    transition:
+      transform 0.16s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.16s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .hoyo-series__tile:hover,
+  .hoyo-series__tile:focus-visible {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--hoyo-shadow-card-color);
+  }
+
+  .hoyo-series__art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(150deg, var(--sm-500) 0%, var(--sm-300) 58%, var(--sm-100) 100%);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .hoyo-series__art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(11, 34, 57, 0.18) 1.5px, transparent 1.6px);
+    background-size: 11px 11px;
+    -webkit-mask-image: linear-gradient(120deg, transparent 38%, #000 100%);
+    mask-image: linear-gradient(120deg, transparent 38%, #000 100%);
+    pointer-events: none;
+  }
+
+  .hoyo-series__art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hoyo-series__code {
+    position: relative;
+    z-index: 1;
+    padding-inline: 8px;
+    color: var(--ink);
+    font-family: var(--font-heading--family, Inter, sans-serif);
+    font-size: clamp(1.45rem, 2.1vw, 2rem);
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .hoyo-series__badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    padding: 2px 8px;
+    background: var(--surface-card, #fff);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+  }
+
+  .hoyo-series__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px 12px;
+  }
+
+  .hoyo-series__labels {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .hoyo-series__name {
+    font-family: var(--font-heading--family, Inter, sans-serif);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .hoyo-series__tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  .hoyo-series__arrow {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--sm-400);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    transition: background-color 0.16s ease;
+  }
+
+  .hoyo-series__tile:hover .hoyo-series__arrow {
+    background: var(--sm-500);
+  }
+
+  @media screen and (max-width: 989px) {
+    .hoyo-series__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .hoyo-series__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* 奇数个卡片时，最后一张拉通两列，避免右下角留空 */
+    .hoyo-series__tile:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .hoyo-series__tile:last-child:nth-child(odd) .hoyo-series__art {
+      aspect-ratio: 16 / 6.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hoyo-series__tile,
+    .hoyo-series__arrow {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "HOYO SERIES WALL",
+  "tag": "section",
+  "class": "hoyo-series-wall-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "区块标题",
+      "default": "Series"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "副标题",
+      "default": "Officially licensed merchandise from your favorite game worlds."
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "右上角按钮文字",
+      "default": "VIEW ALL SERIES"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "右上角按钮链接"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "桌面端列数",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "series",
+      "name": "系列",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "系列名称",
+          "default": "Genshin Impact"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "大字代号（无 Logo 图时显示）",
+          "default": "GI"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "小标签（可选）",
+          "default": "Teyvat"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "角标（可选）"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Logo / 主图（可选）"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "跳转链接"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "HOYO SERIES WALL",
+      "blocks": [
+        {
+          "type": "series",
+          "settings": {
+            "name": "Genshin Impact",
+            "code": "GI",
+            "tag": "Teyvat",
+            "link": "/collections/genshin-impact-merchandise"
+          }
+        },
+        {
+          "type": "series",
+          "settings": {
+            "name": "Honkai: Star Rail",
+            "code": "HSR",
+            "tag": "Astral Express",
+            "link": "/collections/honkai-star-rail-merchandise"
+          }
+        },
+        {
+          "type": "series",
+          "settings": {
+            "name": "Zenless Zone Zero",
+            "code": "ZZZ",
+            "tag": "New Eridu",
+            "link": "/collections/zenless-zone-zero-merchandise"
+          }
+        },
+        {
+          "type": "series",
+          "settings": {
+            "name": "Honkai Impact 3rd",
+            "code": "HI3",
+            "tag": "Valyria",
+            "link": "/collections/honkai-impact-3rd-merchandise"
+          }
+        },
+        {
+          "type": "series",
+          "settings": {
+            "name": "Petit Planet",
+            "code": "PP",
+            "tag": "Planet",
+            "link": "/collections/petit-planet-merchandise"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

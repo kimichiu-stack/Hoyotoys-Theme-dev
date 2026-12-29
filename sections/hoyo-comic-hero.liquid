@@ -1,0 +1,658 @@
+{%- comment -%}
+  Section contract.
+  HOYO COMIC HERO — 漫画波普风首页首屏：左侧大标题 + 贴纸 + 提示条 + CTA，
+  右侧 3 张海报叠放（前 1 张居中、后 2 张左右各露一半），点击后方海报平滑切到前排。
+  色系 Silicon Mist（令牌见 assets/hoyo-design-system.css）。
+  @example
+  templates/index.json → "type": "hoyo-comic-hero"
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+<section class="hoyo-hero" aria-label="{{ s.accessibility_label | default: 'Hero' }}">
+  <div class="hoyo-hero__decor hoyo-hero__decor--dots" aria-hidden="true"></div>
+  <div class="hoyo-hero__decor hoyo-hero__decor--stripes" aria-hidden="true"></div>
+
+  <div class="hoyo-hero__inner hoyo-shell">
+    <div class="hoyo-hero__copy">
+      {%- if s.badge_text != blank -%}
+        <span class="hoyo-sticker hoyo-hero__sticker">{{ s.badge_text | escape }}</span>
+      {%- endif -%}
+
+      {%- if s.heading != blank or s.heading_highlight != blank -%}
+        <h1 class="hoyo-hero__title">
+          {%- if s.heading != blank -%}
+            <span class="hoyo-hero__title-line">{{ s.heading | escape }}</span>
+          {%- endif -%}
+          {%- if s.heading_highlight != blank -%}
+            <span class="hoyo-hero__title-line hoyo-hero__title-line--mark">{{ s.heading_highlight | escape }}</span>
+          {%- endif -%}
+        </h1>
+      {%- endif -%}
+
+      {%- if s.subheading != blank -%}
+        <p class="hoyo-hero__sub">{{ s.subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if s.primary_label != blank or s.secondary_label != blank -%}
+        <div class="hoyo-hero__actions">
+          {%- if s.primary_label != blank -%}
+            <a class="hoyo-btn" href="{{ s.primary_link | default: routes.all_products_collection_url }}">
+              {{ s.primary_label | escape }}
+              <span aria-hidden="true">→</span>
+            </a>
+          {%- endif -%}
+          {%- if s.secondary_label != blank -%}
+            <a class="hoyo-btn hoyo-btn--secondary" href="{{ s.secondary_link | default: routes.all_products_collection_url }}">
+              {{ s.secondary_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if s.bubble_text != blank -%}
+        <p class="hoyo-bubble hoyo-hero__bubble">{{ s.bubble_text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="hoyo-hero__media">
+      <div class="hoyo-hero__stack" data-hoyo-stack>
+        {%- assign slot_index = 0 -%}
+        {%- for i in (1..3) -%}
+          {%- liquid
+            case i
+              when 1
+                assign p_img = s.image
+                assign p_img_mobile = s.image_mobile
+                assign p_caption = s.image_caption
+                assign p_badge = s.image_badge_text
+                assign p_link = s.image_link
+              when 2
+                assign p_img = s.image_2
+                assign p_img_mobile = blank
+                assign p_caption = s.caption_2
+                assign p_badge = s.badge_2
+                assign p_link = s.link_2
+              else
+                assign p_img = s.image_3
+                assign p_img_mobile = blank
+                assign p_caption = s.caption_3
+                assign p_badge = s.badge_3
+                assign p_link = s.link_3
+            endcase
+          -%}
+
+          {%- if p_img != blank -%}
+            {%- assign slot_index = slot_index | plus: 1 -%}
+            {%- if slot_index == 1 -%}
+              {%- assign slot = 'is-front' -%}
+            {%- elsif slot_index == 2 -%}
+              {%- assign slot = 'is-right' -%}
+            {%- else -%}
+              {%- assign slot = 'is-left' -%}
+            {%- endif -%}
+
+            <a
+              class="hoyo-poster {{ slot }}"
+              href="{{ p_link | default: routes.all_products_collection_url }}"
+              data-hoyo-poster
+              aria-label="{{ p_caption | default: p_badge | default: 'Campaign' | escape }}"
+            >
+              <picture>
+                {%- if p_img_mobile != blank and p_img_mobile != p_img -%}
+                  <source
+                    media="(max-width: 749px)"
+                    srcset="{{ p_img_mobile | image_url: width: 480 }} 480w, {{ p_img_mobile | image_url: width: 720 }} 720w, {{ p_img_mobile | image_url: width: 1080 }} 1080w"
+                    sizes="80vw"
+                  >
+                {%- endif -%}
+                {{
+                  p_img
+                  | image_url: width: 900
+                  | image_tag:
+                    loading: 'eager',
+                    fetchpriority: 'high',
+                    widths: '400, 600, 800, 900',
+                    sizes: '(min-width: 990px) 360px, (min-width: 750px) 320px, 78vw',
+                    alt: p_caption
+                }}
+              </picture>
+              {%- if p_badge != blank -%}
+                <span class="hoyo-sticker hoyo-poster__badge">{{ p_badge | escape }}</span>
+              {%- endif -%}
+              {%- if p_caption != blank -%}
+                <span class="hoyo-poster__caption">{{ p_caption | escape }}</span>
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var DURATION = 560;
+
+    function initStack(stack) {
+      if (stack.dataset.hoyoReady === '1') return;
+      var posters = Array.prototype.slice.call(stack.querySelectorAll('[data-hoyo-poster]'));
+      if (posters.length < 2) return;
+      stack.dataset.hoyoReady = '1';
+      stack.classList.add('has-multi');
+
+      var busy = false;
+
+      stack.addEventListener('click', function (event) {
+        var target = event.target.closest ? event.target.closest('[data-hoyo-poster]') : null;
+        if (!target || !stack.contains(target)) return;
+        if (target.classList.contains('is-front')) return; // 前排海报：正常跳转链接
+        event.preventDefault();
+        if (busy) return;
+
+        var front = stack.querySelector('.hoyo-poster.is-front');
+        var left = stack.querySelector('.hoyo-poster.is-left');
+        var right = stack.querySelector('.hoyo-poster.is-right');
+        var fromLeft = target === left;
+        var fromRight = target === right;
+        if (!fromLeft && !fromRight) return;
+
+        busy = true;
+        stack.classList.add('is-switching');
+
+        // 点击的海报抬到最上层滑动，原前排暂时保持次高层滑向两侧
+        target.style.zIndex = '5';
+        if (front) front.style.zIndex = '2';
+
+        target.classList.remove('is-left', 'is-right');
+        target.classList.add('is-front');
+
+        if (front) {
+          front.classList.remove('is-front');
+          front.classList.add(fromLeft ? 'is-right' : 'is-left');
+        }
+        if (fromLeft && right) {
+          right.classList.remove('is-right');
+          right.classList.add('is-left');
+        }
+        if (fromRight && left) {
+          left.classList.remove('is-left');
+          left.classList.add('is-right');
+        }
+
+        window.setTimeout(function () {
+          target.style.zIndex = '';
+          if (front) front.style.zIndex = '';
+          stack.classList.remove('is-switching');
+          busy = false;
+        }, DURATION);
+      });
+    }
+
+    function initAll(root) {
+      (root || document).querySelectorAll('[data-hoyo-stack]').forEach(initStack);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { initAll(); });
+    } else {
+      initAll();
+    }
+    document.addEventListener('shopify:section:load', function (event) { initAll(event.target); });
+  })();
+</script>
+
+{% stylesheet %}
+  .hoyo-hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(14px, 2vw, 28px) clamp(28px, 3.6vw, 48px);
+  }
+
+  .hoyo-hero__decor {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hoyo-hero__decor--dots {
+    top: -40px;
+    right: -20px;
+    width: 460px;
+    height: 340px;
+    background-image: radial-gradient(rgba(11, 34, 57, 0.16) 1.6px, transparent 1.7px);
+    background-size: 13px 13px;
+    -webkit-mask-image: linear-gradient(215deg, #000 0%, transparent 68%);
+    mask-image: linear-gradient(215deg, #000 0%, transparent 68%);
+  }
+
+  .hoyo-hero__decor--stripes {
+    left: -30px;
+    bottom: -20px;
+    width: 420px;
+    height: 280px;
+    background-image: repeating-linear-gradient(115deg, transparent 0 15px, rgba(11, 34, 57, 0.06) 15px 17px);
+    -webkit-mask-image: linear-gradient(35deg, #000 0%, transparent 70%);
+    mask-image: linear-gradient(35deg, #000 0%, transparent 70%);
+  }
+
+  .hoyo-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .hoyo-hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .hoyo-hero__sticker {
+    transform: rotate(-3deg);
+  }
+
+  .hoyo-hero__title {
+    margin: 0;
+    font-family: var(--font-heading--family, Inter, sans-serif);
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: 0.005em;
+    font-size: clamp(2.3rem, 4.8vw, 4.35rem);
+    color: var(--ink);
+  }
+
+  .hoyo-hero__title-line {
+    display: block;
+  }
+
+  .hoyo-hero__title-line--mark {
+    position: relative;
+    display: inline-block;
+    z-index: 0;
+    margin-top: 0.1em;
+    padding-inline: 0.14em;
+  }
+
+  .hoyo-hero__title-line--mark::before {
+    content: "";
+    position: absolute;
+    inset: 10% -0.04em 2% -0.04em;
+    background: var(--sm-400);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    transform: skewX(-8deg) rotate(-1deg);
+    z-index: -1;
+  }
+
+  .hoyo-hero__sub {
+    margin: 0;
+    max-width: 48ch;
+    color: var(--ink-soft);
+    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+    line-height: 1.55;
+  }
+
+  .hoyo-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 2px;
+  }
+
+  .hoyo-hero__bubble {
+    margin: 8px 0 0 4px;
+  }
+
+  /* ---------- 叠放海报 ---------- */
+  .hoyo-hero__media {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hoyo-hero__stack {
+    position: relative;
+    width: min(100%, 360px);
+    aspect-ratio: 400 / 546;
+    margin-inline: auto;
+  }
+
+  .hoyo-poster {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    background: linear-gradient(150deg, var(--sm-500), var(--sm-300) 55%, var(--sm-100));
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 10px 10px 0 var(--hoyo-shadow-card-color);
+    cursor: pointer;
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s ease,
+      filter 0.4s ease;
+    will-change: transform;
+  }
+
+  .hoyo-poster.is-front {
+    z-index: 3;
+    transform: translateX(0) rotate(-1.2deg) scale(1);
+  }
+
+  .hoyo-poster.is-left {
+    z-index: 1;
+    transform: translateX(-46%) rotate(-12deg) scale(0.86);
+    box-shadow: 7px 7px 0 var(--hoyo-shadow-card-color);
+    filter: brightness(0.96);
+  }
+
+  .hoyo-poster.is-right {
+    z-index: 1;
+    transform: translateX(46%) rotate(12deg) scale(0.86);
+    box-shadow: 7px 7px 0 var(--hoyo-shadow-card-color);
+    filter: brightness(0.96);
+  }
+
+  .hoyo-poster.is-left:hover,
+  .hoyo-poster.is-left:focus-visible {
+    transform: translateX(-49%) rotate(-12deg) scale(0.89);
+    filter: brightness(1);
+  }
+
+  .hoyo-poster.is-right:hover,
+  .hoyo-poster.is-right:focus-visible {
+    transform: translateX(49%) rotate(12deg) scale(0.89);
+    filter: brightness(1);
+  }
+
+  .hoyo-poster picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hoyo-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+  }
+
+  .hoyo-poster__badge {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 2;
+    transform: rotate(4deg);
+  }
+
+  .hoyo-poster__caption {
+    position: absolute;
+    left: 14px;
+    bottom: 16px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    max-width: calc(100% - 28px);
+    padding: 5px 12px;
+    background: var(--surface-card, #fff);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media screen and (max-width: 1189px) and (min-width: 990px) {
+    .hoyo-hero__stack {
+      width: min(100%, 300px);
+    }
+
+    .hoyo-poster.is-left {
+      transform: translateX(-42%) rotate(-11deg) scale(0.86);
+    }
+
+    .hoyo-poster.is-right {
+      transform: translateX(42%) rotate(11deg) scale(0.86);
+    }
+  }
+
+  @media screen and (max-width: 989px) {
+    .hoyo-hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
+    }
+
+    .hoyo-hero__stack {
+      width: min(72%, 300px);
+    }
+
+    .hoyo-poster {
+      box-shadow: 7px 7px 0 var(--hoyo-shadow-card-color);
+    }
+
+    .hoyo-poster.is-front {
+      transform: translateX(0) rotate(-1deg) scale(1);
+    }
+
+    .hoyo-poster.is-left {
+      transform: translateX(-40%) rotate(-10deg) scale(0.84);
+      box-shadow: 5px 5px 0 var(--hoyo-shadow-card-color);
+    }
+
+    .hoyo-poster.is-right {
+      transform: translateX(40%) rotate(10deg) scale(0.84);
+      box-shadow: 5px 5px 0 var(--hoyo-shadow-card-color);
+    }
+
+    .hoyo-poster.is-left:hover,
+    .hoyo-poster.is-left:focus-visible {
+      transform: translateX(-42%) rotate(-10deg) scale(0.87);
+    }
+
+    .hoyo-poster.is-right:hover,
+    .hoyo-poster.is-right:focus-visible {
+      transform: translateX(42%) rotate(10deg) scale(0.87);
+    }
+
+    .hoyo-hero__decor--dots {
+      width: 260px;
+      height: 200px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .hoyo-hero__title {
+      font-size: clamp(2rem, 10.5vw, 2.9rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hoyo-poster {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "HOYO COMIC HERO",
+  "tag": "section",
+  "class": "hoyo-comic-hero-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "左侧文案"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "贴纸文字",
+      "default": "NEW DROP"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "主标题 · 第一行",
+      "default": "HOYO TOYS"
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "主标题 · 高亮行",
+      "default": "GAME MERCH"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "副标题",
+      "default": "Officially licensed merchandise from Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and more."
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "主按钮文字",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "主按钮链接"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "次按钮文字",
+      "default": "VIEW SERIES"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "次按钮链接"
+    },
+    {
+      "type": "text",
+      "id": "bubble_text",
+      "label": "提示条文字",
+      "default": "Official licensed merch · Free shipping over $69.99"
+    },
+    {
+      "type": "header",
+      "content": "海报 1（前排）"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "海报图（建议竖版 400×546）"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "移动端海报图（可选）"
+    },
+    {
+      "type": "text",
+      "id": "image_caption",
+      "label": "海报说明胶囊",
+      "default": "Aurora Party Series"
+    },
+    {
+      "type": "text",
+      "id": "image_badge_text",
+      "label": "海报贴纸文字",
+      "default": "LIMITED"
+    },
+    {
+      "type": "url",
+      "id": "image_link",
+      "label": "海报点击链接"
+    },
+    {
+      "type": "header",
+      "content": "海报 2（右后方）"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "海报图（建议竖版 400×546）"
+    },
+    {
+      "type": "text",
+      "id": "caption_2",
+      "label": "海报说明胶囊",
+      "default": "Sparkle Series"
+    },
+    {
+      "type": "text",
+      "id": "badge_2",
+      "label": "海报贴纸文字",
+      "default": "NEW"
+    },
+    {
+      "type": "url",
+      "id": "link_2",
+      "label": "海报点击链接"
+    },
+    {
+      "type": "header",
+      "content": "海报 3（左后方）"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "海报图（建议竖版 400×546）"
+    },
+    {
+      "type": "text",
+      "id": "caption_3",
+      "label": "海报说明胶囊",
+      "default": "Zenless Zone Zero"
+    },
+    {
+      "type": "text",
+      "id": "badge_3",
+      "label": "海报贴纸文字",
+      "default": "HOT"
+    },
+    {
+      "type": "url",
+      "id": "link_3",
+      "label": "海报点击链接"
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "无障碍标签",
+      "default": "Featured campaign"
+    }
+  ],
+  "presets": [
+    {
+      "name": "HOYO COMIC HERO"
+    }
+  ]
+}
+{% endschema %}

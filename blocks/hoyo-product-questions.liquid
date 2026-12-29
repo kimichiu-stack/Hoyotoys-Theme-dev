@@ -1,0 +1,361 @@
+{%- doc -%}
+  产品页"关于此产品的疑问"提示条(区块)。
+  · 文案、链接、颜色、圆角可在编辑器里改
+  · "Help Page" 打开原生 <dialog> 弹窗,弹窗内容可编辑
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  assign modal_id = 'hoyo-qa-modal-' | append: block.id
+-%}
+
+{%- if s.heading != blank or s.description != blank -%}
+  {%- style -%}
+    #shopify-block-{{ block.id }} .hoyo-qa {
+      --qa-bg: {{ s.background_color }};
+      --qa-fg: {{ s.text_color }};
+      --qa-muted: {{ s.background_color | color_mix: s.text_color, 65 }};
+      --qa-btn-bg: {{ s.button_background }};
+      --qa-btn-fg: {{ s.button_text_color }};
+      --qa-icon-bg: {{ s.icon_background }};
+      --qa-icon-fg: {{ s.icon_color }};
+      --qa-radius: {{ s.radius }}px;
+      --qa-pad: {{ s.padding }}px;
+    }
+  {%- endstyle -%}
+
+  <hoyo-qa-block>
+    <div class="hoyo-qa spacing-style">
+      <div class="hoyo-qa__inner">
+        {%- if s.show_icon -%}
+          <span class="hoyo-qa__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4.5 5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7.6L7 20.5V17H4.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="currentColor"></path>
+            </svg>
+          </span>
+        {%- endif -%}
+
+        <div class="hoyo-qa__txt">
+          {%- if s.heading != blank -%}
+            <p class="hoyo-qa__t">{{ s.heading }}</p>
+          {%- endif -%}
+          {%- if s.description != blank or s.help_label != blank -%}
+            <p class="hoyo-qa__d">
+              {{- s.description -}}
+              {%- if s.help_label != blank -%}
+                {%- if s.description != blank %} · {% endif -%}
+                <button type="button" class="hoyo-qa__help" data-hoyo-qa-open aria-haspopup="dialog" aria-controls="{{ modal_id }}">
+                  {{- s.help_label -}}
+                </button>
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+        </div>
+
+        {%- if s.button_label != blank -%}
+          <a class="hoyo-qa__btn" href="{{ s.button_link | default: '#' }}">{{ s.button_label }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if s.help_label != blank -%}
+      <dialog class="hoyo-qa-modal" id="{{ modal_id }}" aria-label="{{ s.help_popup_heading | default: s.help_label }}">
+        <div class="hoyo-qa-modal__panel">
+          <div class="hoyo-qa-modal__head">
+            <h2 class="hoyo-qa-modal__title">{{ s.help_popup_heading | default: s.help_label }}</h2>
+            <button type="button" class="hoyo-qa-modal__close" data-hoyo-qa-close aria-label="关闭">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="hoyo-qa-modal__body rte">
+            {%- if s.help_popup_content != blank -%}
+              {{ s.help_popup_content }}
+            {%- else -%}
+              <p>在主题编辑器里打开这个区块,填写「弹窗内容」即可显示在这里。</p>
+            {%- endif -%}
+          </div>
+        </div>
+      </dialog>
+    {%- endif -%}
+  </hoyo-qa-block>
+{%- endif -%}
+
+{% stylesheet %}
+  .hoyo-qa { margin-block: 0; }
+
+  .hoyo-qa__inner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: var(--qa-pad, 20px) calc(var(--qa-pad, 20px) + 4px);
+    border-radius: var(--qa-radius, 12px);
+    background: var(--qa-bg, #f5f6f7);
+    color: var(--qa-fg, #1a1d21);
+  }
+
+  .hoyo-qa__icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: var(--qa-icon-bg, var(--qa-fg, #1a1d21));
+    color: var(--qa-icon-fg, var(--qa-bg, #f5f6f7));
+  }
+
+  .hoyo-qa__icon svg { width: 20px; height: 20px; }
+
+  .hoyo-qa__txt { flex: 1 1 240px; min-width: 0; }
+
+  .hoyo-qa__t {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .hoyo-qa__d {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--qa-muted, #5b6169);
+  }
+
+  .hoyo-qa__help {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .hoyo-qa__help:hover { color: var(--qa-fg, #1a1d21); }
+
+  .hoyo-qa__btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: var(--qa-btn-bg, #1f2a37);
+    color: var(--qa-btn-fg, #ffffff);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+
+  .hoyo-qa__btn:hover { opacity: 0.9; }
+
+  .hoyo-qa-modal {
+    /* 与 Preorder Modal 同一套规格(2026-10-15) */
+    width: min(720px, calc(100vw - 32px));
+    max-height: min(80vh, 720px);
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: #fff;
+    color: #1a1d21;
+    box-shadow: 0 20px 48px rgb(0 0 0 / 0.16);
+    overflow: hidden;
+  }
+
+  .hoyo-qa-modal::backdrop {
+    background: rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  @media (max-width: 749px) {
+    .hoyo-qa-modal {
+      width: 100%;
+      max-width: 100%;
+      margin: auto auto 0;                 /* 贴底 */
+      border-radius: 20px 20px 0 0;        /* 上圆角 */
+      box-shadow: 0 -10px 40px rgb(0 0 0 / 0.15);
+      max-height: 85vh;
+    }
+  }
+
+  .hoyo-qa-modal::backdrop {
+    background: rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .hoyo-qa-modal__panel {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+
+  .hoyo-qa-modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid rgb(0 0 0 / 0.08);
+  }
+
+  .hoyo-qa-modal__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .hoyo-qa-modal__close {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.05);
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .hoyo-qa-modal__close:hover { background: rgb(0 0 0 / 0.1); }
+
+  .hoyo-qa-modal__body {
+    padding: 18px 20px 24px;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  @media screen and (max-width: 749px) {
+    .hoyo-qa__inner { gap: 10px 12px; }
+
+    /* 手机上让文字与图标同一行:允许文本收缩 */
+    .hoyo-qa__txt { flex: 1 1 0; min-width: 0; }
+
+    .hoyo-qa__btn { width: 100%; }
+  }
+
+    /* 弹窗开合动画 —— 与预购弹窗(cubic-bezier(0.16,1,0.3,1) / 0.35~0.42s)同款 */
+  .hoyo-qa-modal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+      overlay 0.4s ease allow-discrete,
+      display 0.4s ease allow-discrete;
+  }
+
+  .hoyo-qa-modal[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hoyo-qa-modal::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      overlay 0.4s ease allow-discrete,
+      display 0.4s ease allow-discrete;
+  }
+
+  .hoyo-qa-modal[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .hoyo-qa-modal[open] {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .hoyo-qa-modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* 手机端从底部滑上来(与预购弹窗的抽屉一致) */
+  @media (max-width: 749px) {
+    .hoyo-qa-modal {
+      transform: translateY(100%);
+    }
+
+    @starting-style {
+      .hoyo-qa-modal[open] {
+        transform: translateY(100%);
+      }
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "HOYO 产品疑问提示条",
+  "tag": "div",
+  "settings": [
+    { "type": "checkbox", "id": "show_icon", "label": "显示图标", "default": true },
+    { "type": "text", "id": "heading", "label": "标题", "default": "Questions about this product?" },
+    { "type": "textarea", "id": "description", "label": "说明文字", "default": "Order cut-off · Deposit · Arrival date · Combined shipping" },
+    { "type": "header", "content": "帮助弹窗" },
+    { "type": "text", "id": "help_label", "label": "弹窗触发文字", "default": "Help Page" },
+    { "type": "text", "id": "help_popup_heading", "label": "弹窗标题", "default": "Help" },
+    {
+      "type": "richtext",
+      "id": "help_popup_content",
+      "label": "弹窗内容",
+      "default": "<p>Order cut-off / Deposit / Arrival date / Combined shipping 的说明都可以写在这里。</p>"
+    },
+    { "type": "header", "content": "按钮" },
+    { "type": "text", "id": "button_label", "label": "按钮文字", "default": "Contact us" },
+    { "type": "url", "id": "button_link", "label": "按钮链接地址" },
+    { "type": "header", "content": "外观" },
+    { "type": "color", "id": "background_color", "label": "背景色", "default": "#f5f6f7" },
+    { "type": "color", "id": "text_color", "label": "文字色", "default": "#1a1d21" },
+    { "type": "color", "id": "icon_background", "label": "图标气泡背景色", "default": "#1a1d21" },
+    { "type": "color", "id": "icon_color", "label": "图标颜色", "default": "#f5f6f7" },
+    { "type": "color", "id": "button_background", "label": "按钮背景色", "default": "#1f2a37" },
+    { "type": "color", "id": "button_text_color", "label": "按钮文字色", "default": "#ffffff" },
+    { "type": "range", "id": "radius", "label": "圆角", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "padding", "label": "内边距", "min": 8, "max": 40, "step": 2, "unit": "px", "default": 20 }
+  ],
+  "presets": [{ "name": "HOYO 产品疑问提示条" }]
+}
+{% endschema %}
+
+{% javascript %}
+  class HoyoQaBlock extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('click', (event) => {
+        const open = event.target.closest('[data-hoyo-qa-open]');
+        if (open) {
+          const id = open.getAttribute('aria-controls');
+          const dialog = id ? document.getElementById(id) : null;
+          if (dialog && typeof dialog.showModal === 'function') {
+            event.preventDefault();
+            dialog.showModal();
+          }
+          return;
+        }
+        if (event.target.closest('[data-hoyo-qa-close]')) {
+          const dialog = this.querySelector('dialog[open]');
+          if (dialog) dialog.close();
+          return;
+        }
+        if (event.target instanceof HTMLDialogElement) {
+          event.target.close();
+        }
+      });
+    }
+  }
+
+  if (!customElements.get('hoyo-qa-block')) {
+    customElements.define('hoyo-qa-block', HoyoQaBlock);
+  }
+{% endjavascript %}

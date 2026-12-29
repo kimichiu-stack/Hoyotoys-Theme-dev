@@ -151,19 +151,26 @@
               # Single pass; stop once variant and media are known.
               if first_available_variant == blank or featured_media == blank
                 for variant in product_resource.variants
-                  if variant.available and variant[swatch_option_key] == product_option_value.name
-                    if first_available_variant == blank
-                      assign first_available_variant = variant
-                    endif
+                  if variant[swatch_option_key] != product_option_value.name
+                    continue
+                  endif
 
-                    if featured_media == blank and fallback_featured_media == blank and variant.featured_media
-                      assign fallback_featured_media = variant.featured_media
-                    endif
+                  # 链接目标仍然只认"可购买"的变体
+                  if first_available_variant == blank and variant.available
+                    assign first_available_variant = variant
+                  endif
 
-                    if first_available_variant != blank
-                      if featured_media != blank or fallback_featured_media != blank
-                        break
-                      endif
+                  # 图片兜底不再要求 variant.available:售罄/预售商品的选项值也要能显示出图,
+                  # 否则 swatch.liquid 拿不到 variant_image 时会渲染成空方块 —— 典型例子是
+                  # Style = "Display Frame" 这种只存在于特定组合下的取值(它的
+                  # product_option_value.variant 为 nil,只能靠这里兜底)。
+                  if featured_media == blank and fallback_featured_media == blank and variant.featured_media
+                    assign fallback_featured_media = variant.featured_media
+                  endif
+
+                  if first_available_variant != blank
+                    if featured_media != blank or fallback_featured_media != blank
+                      break
                     endif
                   endif
                 endfor

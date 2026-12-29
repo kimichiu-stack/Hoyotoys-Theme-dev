@@ -30,17 +30,39 @@
 >
   {% content_for 'block', id: 'static-blog-title', type: '_featured-blog-posts-title' %}
 
-  {% if section.settings.blog != blank and section.settings.blog.articles_count > 0 %}
-    {% paginate section.settings.blog.articles by max_items %}
-      {% assign section_articles = section.settings.blog.articles %}
-    {% endpaginate %}
-  {% else %}
-    {% assign section_articles = '' %}
-    {% for i in (1..max_items) %}
-      {% assign section_articles = section_articles | append: ', ' %}
-    {% endfor %}
-    {% assign section_articles = section_articles | split: ',' %}
-  {% endif %}
+    {% liquid
+    assign section_articles = '' | split: ','
+    assign show_all_blogs = section.settings.show_all_blogs
+    if show_all_blogs
+      # 汇总全部分类的文章(按发布时间倒序)
+      # blogs 只能按 handle 索引,不能直接 for 循环,所以用 handle 列表
+      assign blog_handles = section.settings.blog_handles
+      if blog_handles == blank
+        assign blog_handles = 'genshin-impact,honkai-star-rail,news,zenless-zone-zero'
+      endif
+      assign blog_handles = blog_handles | split: ','
+      for handle in blog_handles
+        assign h = handle | strip
+        assign blog_obj = blogs[h]
+        if blog_obj != blank and blog_obj.articles_count > 0
+          assign blog_articles = blog_obj.articles
+          assign section_articles = section_articles | concat: blog_articles
+        endif
+      endfor
+      assign section_articles = section_articles | sort: 'published_at' | reverse
+    elsif section.settings.blog != blank and section.settings.blog.articles_count > 0
+      assign section_articles = section.settings.blog.articles
+    endif
+
+    if section_articles.size == 0
+      # 没有文章时占位(保持原设计稿效果)
+      assign section_articles = ''
+      for i in (1..max_items)
+        assign section_articles = section_articles | append: ', '
+      endfor
+      assign section_articles = section_articles | split: ','
+    endif
+  %}
 
   {% capture list_items %}
     {% for article in section_articles limit: max_items %}
@@ -92,6 +114,26 @@
       "type": "blog",
       "id": "blog",
       "label": "t:settings.blog"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_all_blogs",
+      "label": "显示全部分类的文章",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "blog_handles",
+      "label": "全部分类的 handle（逗号分隔）",
+      "default": "genshin-impact,honkai-star-rail,news,zenless-zone-zero",
+      "info": "新增博客分类后在这里补充对应的 handle"
+    },
+    {
+      "type": "text",
+      "id": "blog_kicker_text",
+      "label": "卡片顶部小标签",
+      "default": "FROM THE HOYO TOYS NEWS FEED",
+      "info": "显示在每张卡片标题上方，留空则不显示"
     },
     {
       "type": "header",

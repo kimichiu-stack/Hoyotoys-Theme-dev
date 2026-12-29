@@ -20,18 +20,48 @@
     {%- render 'meta-tags' -%}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
+    {%- render 'fonts' -%}
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
+    {%- render 'hoyo-design-tokens' -%}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
     {% endif %}
 
     {{ content_for_header }}
-  </head>
+  
+  {%- comment -%} HOYO:预加载当前产品各变体图片,让切换属性时换图更快(2026-10-26) {%- endcomment -%}
+  {%- if request.page_type == 'product' and product != blank -%}
+    {%- for variant in product.variants limit: 12 -%}
+      {%- if variant.featured_image != blank -%}
+        <link
+          rel="preload"
+          as="image"
+          href="{{ variant.featured_image | image_url: width: 800 }}"
+          imagesrcset="{{ variant.featured_image | image_url: width: 400 }} 400w, {{ variant.featured_image | image_url: width: 800 }} 800w, {{ variant.featured_image | image_url: width: 1200 }} 1200w"
+          imagesizes="(min-width: 750px) 50vw, 100vw"
+          id="hoyo-preload-variants-{{ variant.id }}"
+        >
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}  {%- if request.page_type == 'product' and product != blank -%}
+    <script type="application/json" id="hoyo-variant-images">
+      {
+        {%- for variant in product.variants limit: 60 -%}
+          "{{ variant.id }}": {
+            "src": "{{ variant.featured_image | image_url: width: 1200 }}",
+            "srcset": "{{ variant.featured_image | image_url: width: 600 }} 600w, {{ variant.featured_image | image_url: width: 900 }} 900w, {{ variant.featured_image | image_url: width: 1200 }} 1200w",
+            "alt": {{ variant.featured_image.alt | default: product.title | json }}, "priceText": {{ variant.price | money | json }}, "compareText": {{ variant.compare_at_price | money | json }}, "onSale": {% if variant.compare_at_price > variant.price %}true{% else %}false{% endif %}, "available": {% if variant.available %}true{% else %}false{% endif %}, "mediaIndex": {%- assign mIdx = -1 -%}{%- for media in product.media -%}{%- if media.id == variant.featured_media.id -%}{%- assign mIdx = forloop.index0 -%}{%- endif -%}{%- endfor -%}{{ mIdx }}
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      }
+    </script>
+    <script src="{{ 'hoyo-variant-image-swap.js' | asset_url }}" defer></script>
+  {%- endif -%}</head>
 
-  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}{% if template.name == 'article' %} template-article{% endif %}">
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'chat-drawer' %}
@@ -132,6 +162,20 @@
             document.body.style.setProperty('--transparent-header-offset-boolean', '1');
           }
         })();
+
+        /**
+         * Sets the initial menu style (inline menu vs. drawer) on the header component.
+         * Mimics setHeaderMenuStyle() in utilities.js
+         */
+        (function setHeaderMenuStyle() {
+          const headerComponent = document.querySelector('#header-component');
+          if (headerComponent) {
+            const isTouchDevice = 'ontouchstart' in window && navigator.maxTouchPoints > 0;
+            const overflowList = headerComponent.querySelector('overflow-list');
+            const hasReachedMinimum = overflowList && overflowList.hasAttribute('minimum-reached');
+            headerComponent.dataset.menuStyle = isTouchDevice || hasReachedMinimum ? 'drawer' : 'menu';
+          }
+        })();
       </script>
 
       <main
@@ -167,5 +211,46 @@
         </span>
       </span>
     </template>
+
+    {%- comment -%}
+      文章阅读增强:自动目录、阅读时长、顶部进度条、图片灯箱、表格横向滚动。
+      只在文章页加载,逻辑全在 assets/blog-post-enhance.js。
+      自动目录默认不显示,两种开启方式:
+        · 给某一篇文章加标签 toc(只对这篇文章生效)
+        · 主题设置 → Blog post → Show table of contents on every blog post(所有文章)
+      下面把结果传给脚本(脚本读 script 标签上的 data-article-toc)。
+    {%- endcomment -%}
+    {% if template.name == 'article' %}
+      {%- liquid
+        assign show_toc = settings.article_show_toc
+        for article_tag in article.tags
+          assign article_tag_key = article_tag | downcase | strip
+          if article_tag_key == 'toc'
+            assign show_toc = true
+          endif
+        endfor
+      -%}
+      <script
+        src="{{ 'blog-post-enhance.js' | asset_url }}"
+        data-article-toc="{{ show_toc }}"
+        {%- comment -%}
+          id of the helper section in templates/search.json that draws product cards for
+          the in-article product snippet. Stays valid unless that template is recreated;
+          `node src/patch-search-render-section.js` reports the current id.
+        {%- endcomment -%}
+        data-article-product-section="template--22386459803803__blog_tag_products_render"
+        defer
+      ></script>
+    {% endif %}
+
+    {%- comment -%}
+      滚动入场动画(移植自 Shopify Dawn 的 scroll-trigger 机制,参数与 Dawn 原版一致)。
+      实现见 assets/scroll-reveal.js 与 base.css 的 .scroll-trigger 段:
+      卡片进入视口时渐显 + 上移 32px + 同排 75ms 递进错峰。
+      没有这段脚本时,CSS 里的隐藏态不会被触发,内容原样显示。
+    {%- endcomment -%}
+    <script src="{{ 'scroll-reveal.js' | asset_url }}" defer></script>
+    <script src="{{ 'search-suggestions.js' | asset_url }}" defer></script>
+    <script src="{{ 'hoyo-variant-fix.js' | asset_url }}" defer></script>
   </body>
 </html>

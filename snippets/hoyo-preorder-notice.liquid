@@ -1,0 +1,641 @@
+{%- comment -%} 由 block 传入的参数;单独使用时退回默认值 {%- endcomment -%}
+{%- assign pm_btn_label = button_label | default: 'Pre-order Product Guide' -%}
+{%- assign pm_modal_title = modal_title | default: 'Pre-order Product Guide' -%}
+{%- comment -%} 预购信息数据来源(元字段) {%- endcomment -%}
+{%- assign deadline = product.metafields.custom.order_deadline.value | default: product.metafields.custom.order_deadline -%}
+{%- assign shipping = product.metafields.custom.est_shipping_time.value | default: product.metafields.custom.est_shipping_time -%}
+{%- assign end_time = product.metafields.custom.preorder_end_time.value | default: product.metafields.custom.preorder_end_time -%}
+
+{%- if deadline != blank or shipping != blank or end_time != blank -%}
+<style>
+  /* --- 1. PDP 主卡片基础样式 --- */
+  .hoyo-pdp__notice {
+    border: 1px solid #0f99f5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    margin: 0px;
+    font-family: inherit;
+    overflow: hidden;
+    box-shadow: 0 8px 24px #2633d530;
+  }
+  
+  /* 自适应列数:有几项数据就等分成几份(1 项 = 满宽,2 项 = 各 1/2,3 项 = 各 1/3) */
+  .hoyo-pdp__notice-stats {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 15px 15px;
+    gap: 16px;
+  }
+
+  .hoyo-pdp__notice-stat {
+    flex: 1 1 0; /* 等分容器宽度 */
+    min-width: 0; /* 允许收缩,长文本不会撑破布局 */
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+
+  .hoyo-pdp__notice-stat:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    top: 15%;
+    height: 70%;
+    width: 1px;
+    background-color: #e2e8f0;
+  }
+
+  .hoyo-pdp__notice-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0f172a;
+  }
+
+  .hoyo-pdp__notice-icon svg {
+    width: 80%;
+    height: 80%;
+    stroke: #3b82f6;
+    fill: none;
+    stroke-width: 1.8;
+  }
+
+  .hoyo-pdp__notice-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hoyo-pdp__notice-text small {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  .hoyo-pdp__notice-text strong {
+    font-size: 14px; /* 电脑端 */
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 4px;
+    line-height: 1.2;
+  }
+
+  .hoyo-pdp__notice-guide-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.2s ease;
+  }
+
+  .hoyo-pdp__notice-guide-btn:hover {
+    background-color: #f8fafc;
+  }
+
+  .hoyo-pdp__notice-guide-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke: #64748b;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  /* --- 2. 弹窗 Overlay 基础机制 --- */
+  .hoyo-pdp-preorder-rules-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999999 !important;
+    display: flex !important;
+    justify-content: center !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: visibility 0.4s ease !important;
+  }
+
+  .hoyo-pdp-preorder-rules-overlay.is-open {
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: visibility 0s 0s !important;
+  }
+
+  .hoyo-pdp-preorder-rules-backdrop {
+    position: absolute !important;
+    inset: 0 !important;
+    background: rgba(0, 0, 0, 0.45) !important;
+    opacity: 0 !important;
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .hoyo-pdp-preorder-rules-overlay.is-open .hoyo-pdp-preorder-rules-backdrop {
+    opacity: 1 !important;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet {
+    position: relative !important;
+    background: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  /* --- 3. 手机端特有样式：从下往上滑动抽屉 (< 750px) --- */
+  @media (max-width: 749px) {
+    .hoyo-pdp-preorder-rules-overlay {
+      align-items: flex-end !important; /* 手机端靠底部 */
+    }
+
+    .hoyo-pdp-preorder-rules-sheet {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 85vh !important;
+      border-radius: 20px 20px 0 0 !important;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15) !important;
+      transform: translateY(100%) !important;
+      transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1) !important;
+    }
+
+    .hoyo-pdp-preorder-rules-overlay.is-open .hoyo-pdp-preorder-rules-sheet {
+      transform: translateY(0) !important;
+    }
+
+    .hoyo-pdp-preorder-rules-sheet__grabber {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 10px;
+      background: #ffffff;
+    }
+
+    .hoyo-pdp-preorder-rules-sheet__grabber-line {
+      width: 36px;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.16);
+    }
+
+    .hoyo-pdp-preorder-rules-sheet__header {
+      padding: 10px 20px 16px 20px;
+    }
+
+    .hoyo-pdp-preorder-rules-sheet__body {
+      padding: 16px 20px 40px 20px;
+    }
+  }
+
+  /* --- 4. 电脑端特有样式：正常居中弹出 (>= 750px) --- */
+  @media (min-width: 750px) {
+    .hoyo-pdp-preorder-rules-overlay {
+      align-items: center !important; /* 电脑端垂直居中 */
+    }
+
+    .hoyo-pdp-preorder-rules-sheet {
+      top:50px;  
+      width: 90% !important;
+      max-width: 720px !important;
+      max-height: 80vh !important;
+      border-radius: 20px !important;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.16) !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      opacity: 0 !important;
+      transform: scale(0.92) !important;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease !important;
+    }
+
+    .hoyo-pdp-preorder-rules-overlay.is-open .hoyo-pdp-preorder-rules-sheet {
+      opacity: 1 !important;
+      transform: scale(1) !important;
+    }
+
+    .hoyo-pdp-preorder-rules-sheet__grabber {
+      display: none !important; /* 电脑端无需小横条 */
+    }
+
+    .hoyo-pdp-preorder-rules-sheet__header {
+      padding: 22px 24px 16px;
+    }
+
+    .hoyo-pdp-preorder-rules-sheet__body {
+      padding: 24px 28px 36px 28px;
+    }
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__header strong {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 0.3px;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.05);
+    border: none;
+    color: #6e6e73;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__close:hover {
+    background: rgba(0, 0, 0, 0.1);
+    color: #0f172a;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__close svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__body {
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  /* --- 5. Timeline 时间轴基础样式 --- */
+  .hoyo-pdp-preorder-rules-sheet__timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline li {
+    display: flex;
+    gap: 20px;
+    position: relative;
+    padding-bottom: 32px;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 80px;
+    flex-shrink: 0;
+    text-align: center;
+    position: relative;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline li:not(:last-child) .hoyo-pdp-preorder-rules-sheet__rail::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 36px;
+    bottom: -32px;
+    width: 2px;
+    background-color: #e2e8f0;
+    transform: translateX(-50%);
+    z-index: 1;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__rail b {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #0f99f5;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__rail small {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.35;
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+    background-color: #ffffff;
+    padding: 2px 0;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__rail small span {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline div {
+    flex: 1;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+    margin-top: 6px;
+    line-height: 1.3;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline details {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin-top: 2px;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline summary {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #64748b;
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline summary::after {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-right: 1.5px solid #64748b;
+    border-bottom: 1.5px solid #64748b;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline details[open] summary::after {
+    transform: rotate(-135deg);
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline details[open] summary {
+    color: #0f99f5;
+    font-weight: 600;
+  }
+
+  .hoyo-pdp-preorder-rules-sheet__timeline p {
+    margin: 8px 0 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #475569;
+  }
+
+  @media (max-width: 640px) {
+    .hoyo-pdp__notice-stats {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 15px;
+    }
+    .hoyo-pdp__notice-stat:not(:last-child)::after {
+      display: none;
+    }
+
+    /* 手机端:字号放大一档(此行以下模块已纵向堆叠,空间充足) */
+    .hoyo-pdp__notice-text strong {
+      font-size: 16px;
+    }
+  }
+</style>
+
+<!-- 卡片结构 -->
+<div class="hoyo-pdp__notice">
+  <div class="hoyo-pdp__notice-stats">
+    
+    {%- if end_time != blank -%}
+    <div class="hoyo-pdp__notice-stat">
+      <div class="hoyo-pdp__notice-icon">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+      <div class="hoyo-pdp__notice-text">
+        <small>Pre-order</small>
+        <strong id="hoyo-countdown-timer" data-endtime="{{ end_time }}">Ends in --</strong>
+      </div>
+    </div>
+    {%- endif -%}
+
+    {%- if deadline != blank -%}
+    <div class="hoyo-pdp__notice-stat">
+      <div class="hoyo-pdp__notice-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="hoyo-pdp__notice-text">
+        <small>Order deadline</small>
+        <strong>{{ deadline }}</strong>
+      </div>
+    </div>
+    {%- endif -%}
+
+    {%- if shipping != blank -%}
+    <div class="hoyo-pdp__notice-stat">
+      <div class="hoyo-pdp__notice-icon">
+        <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div class="hoyo-pdp__notice-text">
+        <small>Estimated shipping</small>
+        <strong>{{ shipping }}</strong>
+      </div>
+    </div>
+    {%- endif -%}
+
+  </div>
+
+  <button type="button" class="hoyo-pdp__notice-guide-btn" id="hoyoOpenGuideBtn">
+    <span>{{ pm_btn_label }}</span>
+    <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+</div>
+
+<!-- 弹窗层 -->
+<div class="hoyo-pdp-preorder-rules-overlay" id="hoyoRulesOverlay" aria-hidden="true">
+  <div class="hoyo-pdp-preorder-rules-backdrop" id="hoyoRulesBackdrop"></div>
+  
+  <section class="hoyo-pdp-preorder-rules-sheet" role="dialog" aria-modal="true" aria-labelledby="hoyoPreorderTitle">
+    <div class="hoyo-pdp-preorder-rules-sheet__grabber"><div class="hoyo-pdp-preorder-rules-sheet__grabber-line"></div></div>
+
+    <header class="hoyo-pdp-preorder-rules-sheet__header">
+      <strong id="hoyoPreorderTitle">{{ pm_modal_title }}</strong>
+      <button type="button" class="hoyo-pdp-preorder-rules-sheet__close" id="hoyoRulesCloseBtn" aria-label="Close pre-order details">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </header>
+
+    <div class="hoyo-pdp-preorder-rules-sheet__body">
+      <ol class="hoyo-pdp-preorder-rules-sheet__timeline">
+        <li>
+          <span class="hoyo-pdp-preorder-rules-sheet__rail">
+            <b>1</b>
+            <small>Before<br><span>{{ deadline | default: 'Deadline' }}</span></small>
+          </span>
+          <div>
+            <strong>Place Your Pre-order</strong>
+            <details>
+              <summary>How Does Pre-ordering Work?</summary>
+              <p>
+                By placing a pre-order, you reserve stock before the product arrives. If you miss the pre-order deadline, please follow our updates. For selected products, the quantity ordered from the brand may exceed confirmed pre-orders, and any remaining units may be offered as in-stock items after arrival.
+              </p>
+            </details>
+          </div>
+        </li>
+
+        <li>
+          <span class="hoyo-pdp-preorder-rules-sheet__rail">
+            <b>2</b>
+            <small>After the deadline</small>
+          </span>
+          <div>
+            <strong>Production &amp; Transport</strong>
+            <details>
+              <summary>Could Shipping Be Delayed?</summary>
+              <p>The current estimated shipping date is based on the release schedule announced by the brand. Pre-order timing may be delayed by changes to the brand’s production schedule, product revisions, additional quality inspections or rework, logistics lead times, force majeure, or other circumstances beyond our control. A delayed arrival is not grounds for cancellation or a refund.</p>
+            </details>
+          </div>
+        </li>
+
+        <li>
+          <span class="hoyo-pdp-preorder-rules-sheet__rail">
+            <b>3</b>
+            <small>Planned shipping<br><span>{{ shipping | default: 'Est. Shipping' }}</span></small>
+          </span>
+          <div>
+            <strong>Stock Arrival &amp; Arrange Shipment</strong>
+            <details>
+              <summary>What Happens When Stock Arrives?</summary>
+              <p>Once the pre-ordered items arrive at the warehouse, we will promptly conduct an inspection and proceed with the shipping process. During this stage, you will also receive a notification about the shipment, along with a specific logistics tracking code, to facilitate your timely tracking of the latest progress in the delivery.</p>
+            </details>
+          </div>
+        </li>
+
+        <li>
+          <span class="hoyo-pdp-preorder-rules-sheet__rail">
+            <b>4</b>
+            <small>After full payment</small>
+          </span>
+          <div>
+            <strong>Payment &amp; Fulfillment</strong>
+            <details>
+              <summary>How Will My Order Be Fulfilled?</summary>
+              <p>Pre-orders need to be paid in full at checkout. Once you've ordered, we'll hold the item for you — and just a heads-up, it can't be canceled or passed on to someone else.
+
+Since pre-order stock is limited, prices on some items may go up over time, and we do reserve the right to adjust them. But don't worry — if you've already paid, we'll honor the price you locked in at checkout.</p>
+            </details>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<!-- JS 控制 -->
+<script>
+  (function() {
+    const timerEl = document.getElementById('hoyo-countdown-timer');
+    if (timerEl) {
+      const targetDate = new Date(timerEl.getAttribute('data-endtime')).getTime();
+      function updateTimer() {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+        if (isNaN(targetDate) || distance < 0) {
+          timerEl.innerText = "Pre-order Closed";
+          return;
+        }
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        timerEl.innerText = `Ends in ${days}d ${hours}h ${minutes}m`;
+      }
+      updateTimer();
+      setInterval(updateTimer, 60000);
+    }
+
+    const overlay = document.getElementById('hoyoRulesOverlay');
+
+    // 把 overlay 挂到 <body> 下(2026-10-09)。
+    //
+    // 现象:弹窗打开时 header 反而亮着(没被遮罩压暗),看着像"header 高亮"。
+    // 原因:overlay 是 position: fixed + z-index: 999999,但它渲染在商品详情区块**内部** ——
+    // 只要祖先链上有一个元素创建了层叠上下文(或固定定位包含块),这个 999999 就只在
+    // 那个局部里有效,整体层叠级别反而低于 header(.header-section 是 z-index: 18)。
+    // 挂到 body 下就回到根层叠上下文,999999 正常生效、遮罩能盖住 header。
+    //
+    // 安全性:这里所有查找都是 id 定位(#hoyoRulesOverlay / #hoyoOpenGuideBtn /
+    // #hoyoRulesCloseBtn / #hoyoRulesBackdrop),且该弹窗的样式全部写死在类名上、
+    // 不依赖祖先继承,所以换父节点不影响开关、动画与配色。
+    if (overlay && overlay.parentElement !== document.body) {
+      document.body.appendChild(overlay);
+    }
+
+    function toggleModal(show) {
+      if (!overlay) return;
+      
+      if (show) {
+        overlay.classList.add('is-open');
+        overlay.setAttribute('aria-hidden', 'false');
+        
+        const sw = window.innerWidth - document.documentElement.clientWidth;
+        if (sw > 0) document.body.style.paddingRight = `${sw}px`;
+        document.body.style.overflow = 'hidden';
+      } else {
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        
+        setTimeout(() => {
+          document.body.style.overflow = '';
+          document.body.style.paddingRight = '';
+        }, 400);
+      }
+    }
+
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('#hoyoOpenGuideBtn')) {
+        e.preventDefault();
+        toggleModal(true);
+      }
+      if (e.target.closest('#hoyoRulesCloseBtn') || e.target.closest('#hoyoRulesBackdrop')) {
+        toggleModal(false);
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') toggleModal(false);
+    });
+  })();
+</script>
+{%- endif -%}

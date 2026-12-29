@@ -208,10 +208,6 @@
     border: var(--options-border-width) solid var(--color-variant-border);
     border-radius: var(--options-border-radius);
     overflow: clip;
-
-    /* Chromium can round the border and the clip edge of the pill to different device pixels in the
-       sticky product details. Paint containment gives both one pixel-aligned origin. */
-    contain: paint;
     justify-content: center;
     min-height: 3.25em;
     min-width: fit-content;
@@ -383,7 +379,6 @@
     border: none;
     flex-basis: auto;
     min-height: auto;
-    contain: none;
   }
 
   .variant-option__button-label:has(:checked) {
@@ -527,5 +522,63 @@
   .variant-option__button-label--has-swatch:has([data-option-available='false']):has(:checked),
   .variant-option__button-label--has-swatch:has([data-option-available='false']):has(:checked):hover {
     background-color: inherit;
+  }
+
+  /* ------------------------------------------------------------------
+     店铺自定义:变体选择(variant picker)样式 —— 2026-10-11 从 assets/base.css
+     合并到这里,与主题自己的变体规则同文件、紧随其后,便于集中维护。
+
+     1) 文字按钮(非色板)选中态:白底 + 品牌浅蓝描边 + 3px 柔光
+        (参考写法:border-color + box-shadow: 0 0 0 3px rgba(..., .28))
+     2) 边框分三层绘制 —— label 自身 border、::before、以及只在"不可用"时出现的
+        ::after。三层都要统一,否则"选中+不可用"会出现蓝黑两圈。
+     3) 切换动画已按需求去掉:滑块透明 + transition:none(瞬时切换,不滑动)。
+     4) "选中+不可用"的划线色:主题取的是选中文字色(本店为白),在白底上会隐形,
+        这里固定成前景色 45% 的灰。
+     5) 焦点圈:主题默认用前景色(黑),统一成品牌浅蓝。
+     6) 图片色板(Style)选中:沿用主题原本的 2px outline,只把颜色换成品牌蓝。
+
+     关于 !important:规则虽然已挪到组件样式表内,但编译包中其它 snippet 的规则
+     仍可能排在其后,保留 !important 可确保与迁移前行为完全一致(零视觉变化)。
+     ------------------------------------------------------------------ */
+  .variant-option__button-label:not(.variant-option__button-label--has-swatch):has(:checked) {
+    background-color: #ffffff !important;
+    color: var(--color-variant-text) !important;
+    border-color: #4F9FEF !important;
+    box-shadow: 0 0 0 3px rgb(79 159 239 / 28%) !important;
+    --variant-strikethrough-color: rgb(var(--color-foreground-rgb) / 0.45) !important;
+  }
+
+  .variant-option__button-label:has(:checked):not(.variant-option__button-label--has-swatch)::before,
+  .variant-option__button-label:has(:checked):not(.variant-option__button-label--has-swatch)::after {
+    border-color: #4F9FEF !important;
+  }
+
+  .variant-option__button-label:not(.variant-option__button-label--has-swatch):has(:focus-visible) {
+    border-color: #4F9FEF !important;
+    outline-color: #4F9FEF !important;
+  }
+
+  .variant-option__button-label:not(.variant-option__button-label--has-swatch) .variant-option__button-label__pill {
+    background: transparent !important;
+    transition: none !important;
+  }
+
+  .variant-option__button-label:not(.variant-option__button-label--has-swatch):has(:checked) .variant-option__button-label__pill {
+    background: #ffffff !important;
+  }
+
+  .variant-option__button-label--has-swatch:has(:checked) {
+    --focus-outline: solid 2px #4F9FEF !important;
+  }
+
+  /* ------------------------------------------------------------------
+     只显示"当前选择下可用"的选项值(店主 2026-10-26)
+     例:Region = Inazuma 时,Character 只显示稻妻角色,
+         其它地区才有的角色直接隐藏(主题默认是划掉但保留)
+     注意:已选中的那个即使不可用也保留显示,避免出现"没有选中项"
+     ------------------------------------------------------------------ */
+  .variant-option__button-label:has(input[data-option-available='false']:not(:checked)) {
+    display: none;
   }
 {% endstylesheet %}

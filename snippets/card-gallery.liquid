@@ -138,6 +138,10 @@
           assign other_media = product.media | reject: 'src', product.featured_media
           assign media_list_to_show = product.featured_media | concat: other_media
 
+          if product.media.size > 2 and generic_media_size > 0
+            assign show_arrows = true
+          endif
+
           # Don't overfetch media if we don't need to
           assign max_visible_slide_count = 1
           if settings.product_card_carousel
@@ -148,6 +152,7 @@
 
           assign first_hidden_media_id = ''
 
+          assign keep_one_variant_image = false
           capture slides
             for media in media_list_to_show
               assign hidden = false
@@ -155,12 +160,28 @@
               if variant_images contains media.src
                 assign attributes = 'variant-image'
 
-                if forloop.first == false
+                if forloop.first
+                  # 第一张本来就是可见的;它如果是变体图,就已经占用了下面那个"放行名额"
+                  assign keep_one_variant_image = true
+                elsif keep_one_variant_image or visible_slide_count >= max_visible_slide_count
                   # hide all variant images that aren't the first one
+                  #
+                  # 第二个条件(名额已满)必须带上:放行一张变体图会让它计入
+                  # visible_slide_count,而超过 max_visible_slide_count 的幻灯片会被
+                  # continue 掉、根本不渲染 —— 那样卡片色板的"悬停预览变体图"
+                  # (product-card.js 的 previewVariant)就找不到对应幻灯片了。
+                  # 所以只在还有空位时才放行。
                   assign hidden = true
                   if first_hidden_media_id == blank
                     assign first_hidden_media_id = media.id
                   endif
+                else
+                  # 放行第一张出现的变体图,让它成为可显示的幻灯片。
+                  # 原因:变体图默认被打成 hidden(只在选中对应变体时才显示),于是
+                  # "除主图外全是变体图"的商品在卡片上根本没有第二张可显示的图 ——
+                  # 悬停切换就会变成空白。这只影响卡片:卡片走本 snippet,
+                  # 商品页大图走 product-media-gallery-content,变体图在那里依旧默认隐藏。
+                  assign keep_one_variant_image = true
                 endif
               endif
 
@@ -186,6 +207,21 @@
 
               assign class = media_class | replace: '[media_type]', media.media_type | append: media_class_suffix
 
+              # Hover cross-fade roles. The 1st/2nd rendered *visible* slide are the
+              # pair the card swaps between on hover; the classes are consumed by the
+              # .primary-image / .secondary-image rules in snippets/product-card-styles.liquid.
+              # aria-hidden cannot be used for this: slideshow.js re-stamps it from
+              # IntersectionObserver visibility, which reports both stacked slides as visible.
+              assign preview_role_class = ''
+              if hidden == false
+                if visible_slide_count == 1
+                  assign preview_role_class = ' primary-image'
+                elsif visible_slide_count == 2
+                  assign preview_role_class = ' secondary-image'
+                endif
+              endif
+              assign class = class | append: preview_role_class
+
               capture slideshow_children
                 render 'product-media', media: media, sizes: sizes, loading: loading, preview_image_only: true
               endcapture
@@ -193,13 +229,6 @@
               render 'slideshow-slide', slide_id: media.id, index: forloop.index0, hidden: hidden, class: class, attributes: attributes, children: slideshow_children, media_fit: media_fit
             endfor
           endcapture
-
-          # Arrows can only reach slides that are rendered visible. Variant images past
-          # the featured media are hidden, so a product whose only extra media are
-          # variant images has a single navigable slide and would get inert arrows.
-          if product.media.size > 2 and visible_slide_count > 1
-            assign show_arrows = true
-          endif
 
           assign slideshow_attributes = 'data-generic-media-size="[generic_media_size]"' | replace: '[generic_media_size]', generic_media_size
 

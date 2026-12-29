@@ -9,6 +9,9 @@
 {% liquid
   assign block_settings = block.settings
   assign effective_submenu_color = block_settings.background_color | default: settings.page_background_color
+  if block_settings.menu_style == 'mega_panel'
+    assign effective_submenu_color = settings.page_background_color
+  endif
 %}
 
 {% case variant %}
@@ -85,6 +88,15 @@
         assign background_color_classes = background_color_classes | append: ' background-matches-parent'
       endif
 
+      # HOYO mega panel: light panel that follows the page palette instead of the dark header palette
+      if block_settings.menu_style == 'mega_panel'
+        assign panel_section_id = block.id | append: '-hoyo-panel'
+        assign submenu_color_classes = ' color-custom-' | append: panel_section_id
+        render 'contrast-override', background_color: settings.page_background_color, text_color: settings.page_text_color, section_id: panel_section_id
+      else
+        assign submenu_color_classes = background_color_classes
+      endif
+
       if block_settings.menu_style == 'featured_collections'
         assign ratio = block_settings.featured_collections_aspect_ratio
       elsif block_settings.menu_style == 'featured_products'
@@ -139,7 +151,7 @@
               Collapsed by default via `inert`: keeps the submenu out of the tab order
               and the accessibility tree until it is opened. Toggled in header-menu.js.
             {%- endcomment -%}
-            <div class="menu-list__submenu{{ background_color_classes }}" ref="submenu[]" data-skip-node-update inert>
+            <div class="menu-list__submenu{{ submenu_color_classes }}" ref="submenu[]" data-skip-node-update inert>
               <div
                 id="submenu-{{ forloop.index }}"
                 class="menu-list__submenu-inner"
@@ -195,6 +207,7 @@
       class="header-menu"
       {{ block.shopify_attributes }}
       data-hydration-key="header-menu"
+      data-hoyo-menu-style="{{ block_settings.menu_style }}"
       data-skip-node-update
     >
       <div class="header-menu__inner">
@@ -396,6 +409,53 @@
   }
 
   .menu-list__disclosure[aria-expanded='true'] .menu-list__disclosure-icon {
+    transform: rotate(180deg);
+  }
+
+  /*
+   * Top-level menu caret — shown at rest, rotated clockwise on hover.
+   *
+   * The theme ships the disclosure control at `opacity: 0` (hover-open is driven by the
+   * list item itself) and only rotates the chevron once the item is expanded, using the
+   * very short --animation-speed. This surfaces the caret and gives the hover its own
+   * 0.4s rotation, matching the reference implementation.
+   *
+   * Scoped with :not([slot]) so overflow-panel items keep the theme behaviour, where the
+   * chevron is pinned to -90deg to point at the content that opens to the right.
+   */
+  .menu-list__list-item:not([slot]) .menu-list__disclosure {
+    opacity: 1;
+    /* Park the caret inside the space the rule below reserves, so its right edge
+       lands where a label-only item's label would end (--gap-sm before the box
+       edge) instead of hanging past the item and eating the following gap. */
+    inset-inline-start: calc(
+      100% - var(--gap-sm) - var(--font-size--3xs) - var(--padding-3xs) * 2
+    );
+  }
+
+  /*
+   * Reserve the caret's width in the item's own box.
+   *
+   * The caret is absolutely positioned, so it contributes nothing to the item's
+   * width: spacing was therefore measured from the label alone and the caret
+   * overhung into the gap after it. Reserving label gap + caret width means the
+   * measured width covers label + icon, and because the caret now ends --gap-sm
+   * before the box edge, every top-level item keeps the same 2 x --gap-sm gap.
+   * Overflow-list measures these widths, so this also keeps the caret from being
+   * clipped on the last visible item.
+   */
+  .menu-list__list-item:not([slot]):has(.menu-list__disclosure) .menu-list__link-title {
+    padding-inline-end: calc(
+      var(--gap-sm) + var(--gap-2xs) + var(--font-size--3xs) + var(--padding-3xs) * 2
+    );
+  }
+
+  .menu-list__list-item:not([slot]) .menu-list__disclosure-icon {
+    transition: transform 0.4s var(--animation-timing-hover, ease);
+  }
+
+  .menu-list__list-item:not([slot]):hover .menu-list__disclosure-icon,
+  .menu-list__list-item:not([slot]):focus-within .menu-list__disclosure-icon {
     transform: rotate(180deg);
   }
 
@@ -938,6 +998,220 @@
   .menu-list__list-item:not(:has([aria-expanded='true'])) > .menu-list__submenu product-component {
     display: none;
   }
+
+  /* ---- HOYO mega panel ---- */
+  .header-menu[data-hoyo-menu-style='mega_panel'] .menu-list__list-item:not([slot='overflow']) .menu-list__link-title {
+    padding-block: 6px;
+  }
+
+  .header-menu[data-hoyo-menu-style='mega_panel']
+    .menu-list__list-item:not([slot='overflow']):is(:hover, :focus-within, :has([aria-expanded='true']))
+    > .menu-list__trigger
+    > .menu-list__link
+    .menu-list__link-title,
+  .header-menu[data-hoyo-menu-style='mega_panel']
+    .menu-list__list-item:not([slot='overflow']):is(:hover, :focus-within)
+    > .menu-list__link
+    .menu-list__link-title {
+    background-color: rgb(var(--color-foreground-rgb) / 0.14);
+    border-radius: 8px;
+  }
+
+  .mega-menu__grid:has(> .mega-panel) {
+    display: block;
+  }
+
+  .mega-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px 48px;
+    width: 100%;
+    color: var(--color-foreground);
+  }
+
+  .mega-panel__main {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+
+  .mega-panel__columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 28px 40px;
+  }
+
+  .mega-panel__column {
+    flex: 0 0 auto;
+    min-width: 120px;
+    max-width: 220px;
+  }
+
+  .mega-panel__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-end: 12px;
+    font-family: var(--menu-parent-font-family, inherit);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-foreground);
+    text-decoration: none;
+  }
+
+  .mega-panel__title::before {
+    content: '';
+    flex: none;
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background-color: var(--color-primary-button-background);
+  }
+
+  .mega-panel__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mega-panel__link {
+    display: block;
+    margin-inline: -10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-family: var(--menu-child-font-family, inherit);
+    font-size: var(--menu-child-font-size, 0.875rem);
+    line-height: 1.3;
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .mega-panel__link:hover,
+  .mega-panel__link:focus-visible {
+    background-color: rgb(var(--color-foreground-rgb) / 0.07);
+  }
+
+  .mega-panel__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    margin-block-start: 28px;
+    padding: 11px 18px;
+    border-radius: var(--style-border-radius-buttons-primary, 10px);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .mega-panel__all:hover {
+    opacity: 0.88;
+  }
+
+  .mega-panel__all svg,
+  .mega-panel__promo-cta svg {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    fill: currentColor;
+  }
+
+  .mega-panel__promos {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(var(--mega-panel-promos, 2), minmax(0, 260px));
+    gap: 16px;
+  }
+
+  .mega-panel__promo {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--menu-image-border-radius, 0px);
+    color: var(--color-background);
+    text-decoration: none;
+  }
+
+  .mega-panel__promo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(var(--color-foreground-rgb) / 0.82),
+      rgb(var(--color-foreground-rgb) / 0.05) 58%,
+      transparent 78%
+    );
+    pointer-events: none;
+  }
+
+  .mega-panel__promo-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--ease-out-cubic, ease);
+  }
+
+  .mega-panel__promo:hover .mega-panel__promo-image {
+    transform: scale(1.04);
+  }
+
+  .mega-panel__promo-body {
+    position: absolute;
+    inset-inline: 16px;
+    inset-block-end: 16px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .mega-panel__promo-title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-background);
+  }
+
+  .mega-panel__promo-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--style-border-radius-buttons-primary, 10px);
+    background-color: var(--color-primary-button-background);
+    color: var(--color-primary-button-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  @media screen and (max-width: 989px) {
+    .mega-panel__columns {
+      gap: 20px 24px;
+    }
+
+    .mega-panel__promos {
+      width: 100%;
+      max-width: 420px;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -1080,6 +1354,10 @@
         {
           "value": "collection_images",
           "label": "t:options.collection_images"
+        },
+        {
+          "value": "mega_panel",
+          "label": "t:options.mega_panel"
         },
         {
           "value": "featured_products",

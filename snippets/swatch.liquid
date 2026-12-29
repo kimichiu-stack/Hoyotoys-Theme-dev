@@ -23,6 +23,13 @@
     assign swatch_value = 'url(' | append: swatch_image_url | append: ')'
   elsif swatch.color
     assign swatch_value = 'rgb(' | append: swatch.color.rgb | append: ')'
+  elsif variant_image
+    # 最后的兜底:选项值既没有 swatch 图也没有 swatch 色时,用变体图。
+    # 关掉主题设置"显示变体图"后,这里能避免色板渲染成空白方块。
+    assign swatch_image_width = settings.variant_swatch_width | times: 2
+    assign swatch_image_url = variant_image | image_url: width: swatch_image_width
+    assign swatch_value = 'url(' | append: swatch_image_url | append: ')'
+    assign extra_classes = extra_classes | append: ' swatch--variant-image'
   endif
 
   case mode

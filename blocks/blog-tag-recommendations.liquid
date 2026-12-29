@@ -1,0 +1,391 @@
+﻿{%- doc -%}
+  Product recommendations for a blog post, matched by tag.
+
+  Built on the theme's own `product-recommendations` block: same
+  `block-resource-list` wrapper, same `resource-list--grid` markup, same
+  `_product-card` cards, same heading blocks. The only difference is where the
+  products come from.
+
+  Selection rule (per the brief):
+    * only products that share at least one tag with the article,
+    * ordered by how many tags they share —a product matching two of the
+      article's tags ranks above one matching a single tag,
+    * ties keep the order the tags were matched in.
+
+  Why the browser does the matching: Liquid cannot query products by tag and
+  `collections.all.products` is capped per page, so the tags are looked up
+  through Shopify's suggestions endpoint (`resources[options][fields]=tag`),
+  then the handles are re-rendered by `sections/blog-tag-products-render.liquid`
+  on the search template, which draws the real theme cards with `all_products`
+  and re-checks the tags. The card styling therefore lives on that helper
+  section, not here —cards have to be rendered where `all_products` runs.
+
+  @example
+  {% content_for 'block', type: 'blog-tag-recommendations', id: 'blog-tag-recommendations' %}
+{%- enddoc -%}
+
+{% liquid
+  assign block_settings = block.settings
+  assign article_object = closest.article | default: article
+
+  assign excluded_raw = block_settings.exclude_tags | downcase
+  assign excluded = excluded_raw | replace: ', ', ',' | replace: ' ,', ',' | split: ','
+
+  assign usable_tags = ''
+  for tag in article_object.tags
+    assign tag_key = tag | downcase | strip
+    unless excluded contains tag_key
+      assign usable_tags = usable_tags | append: tag | append: '||'
+    endunless
+  endfor
+  assign match_tags = usable_tags | split: '||'
+
+  assign has_tags = false
+  if match_tags != blank and match_tags.size > 0
+    assign has_tags = true
+  endif
+
+  if block_settings.background_color != blank
+    render 'contrast-override', background_color: block_settings.background_color, section_id: block.id
+  endif
+%}
+
+{% render 'resource-list-styles' %}
+{% render 'quick-add-styles' %}
+{% render 'quick-add-modal-styles' %}
+{% render 'swatch-styles' %}
+{% render 'quantity-selector-styles' %}
+{% render 'variant-picker-styles' %}
+{% render 'product-badges-styles' %}
+
+<div
+  class="
+    blog-tag-recommendations
+    {% if block_settings.background_color != blank %}color-custom-{{ block.id }}{% endif %}
+    block-resource-list
+    spacing-style
+    gap-style
+  "
+  style="
+    {% render 'spacing-style', settings: block_settings %}
+    {% render 'gap-style', value: block_settings.gap %}
+    --resource-list-column-gap-desktop: {{ block_settings.columns_gap }}px;
+    --resource-list-row-gap-desktop: {{ block_settings.rows_gap }}px;
+    --resource-list-columns-mobile: repeat(auto-fill, minmax(9.25rem, 1fr));
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="section-resource-list__content">
+    {% content_for 'blocks' %}
+  </div>
+
+  {%- if has_tags -%}
+    <div
+      class="resource-list resource-list--grid blog-tag-recommendations__results"
+      data-blog-tag-recommendations
+      data-tags="{{ match_tags | json | escape }}"
+      data-article-title="{{ article_object.title | escape }}"
+      data-limit="{{ block_settings.max_products }}"
+      data-suggest-url="{{ routes.predictive_search_url }}"
+      data-render-section="{{ block_settings.render_section_id | escape }}"
+      data-testid="blog-tag-recommendations"
+    ></div>
+  {%- endif -%}
+</div>
+
+{% javascript %}
+  /*
+   * Tag matching with scoring.
+   *
+   * The suggestions endpoint caps its response at 10 products, so asking it for
+   * a broad tag ("Genshin Impact") never surfaces the narrow matches that carry
+   * several of the article's tags. Two things fix that:
+   *
+   *   1. every combination of the article's tags is queried too, so products
+   *      carrying more than one tag are in the candidate pool for sure;
+   *   2. the score itself comes from the products' real tag lists —the helper
+   *      section renders them and stamps `data-tag-hits` on each card, and the
+   *      cards are then reordered by that number (most shared tags first).
+   */
+  (() => {
+    const root = document.querySelector('[data-blog-tag-recommendations]');
+    if (!root || root.dataset.tagMatchReady === 'true') return;
+    root.dataset.tagMatchReady = 'true';
+
+    const wrapper = root.closest('.blog-tag-recommendations');
+    const tags = JSON.parse(root.dataset.tags || '[]').filter(Boolean);
+    const limit = Number(root.dataset.limit) || 4;
+    const suggestUrl = root.dataset.suggestUrl || '/search/suggest';
+    const renderSection = root.dataset.renderSection || '';
+    const CANDIDATES = 16;
+
+    const hide = () => {
+      if (wrapper) wrapper.remove();
+    };
+
+    if (!tags.length || !renderSection) {
+      hide();
+      return;
+    }
+
+    const search = async (query) => {
+      const url =
+        `${suggestUrl}.json?q=${encodeURIComponent(query)}` +
+        '&resources[type]=product' +
+        '&resources[options][fields]=tag' +
+        '&resources[limit]=10';
+      try {
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!response.ok) return [];
+        const data = await response.json();
+        return (data?.resources?.results?.products ?? []).map((product) => product.handle).filter(Boolean);
+      } catch {
+        return [];
+      }
+    };
+
+    const run = async () => {
+      const queries = tags.map((tag) => tag);
+
+      // Pairs first: a product carrying two of the tags is the best candidate.
+      if (tags.length > 1) {
+        for (let i = 0; i < tags.length; i += 1) {
+          for (let j = i + 1; j < tags.length; j += 1) {
+            queries.unshift(`${tags[i]} ${tags[j]}`);
+          }
+        }
+      }
+
+      const results = await Promise.all(queries.map(search));
+
+      /*
+       * Interleave the lists instead of stacking them. The pair results come
+       * first because a product carrying two tags is the strongest candidate,
+       * but every single-tag list then gets a turn —otherwise a broad tag's ten
+       * results would fill the whole candidate pool and the narrow tag's own
+       * products would never be rendered (and therefore never scored).
+       */
+      const candidates = [];
+      const seen = new Set();
+      for (let round = 0; round < 10 && candidates.length < CANDIDATES; round += 1) {
+        for (const list of results) {
+          const handle = list[round];
+          if (!handle || seen.has(handle)) continue;
+          seen.add(handle);
+          candidates.push(handle);
+          if (candidates.length >= CANDIDATES) break;
+        }
+      }
+
+      if (!candidates.length) {
+        hide();
+        return;
+      }
+
+      // tm|<tag>;<tag>@<handle>|<handle> —the helper re-checks the tags and
+      // reports how many of them each product carries.
+      const payload = `tm|${tags.join(';')}@${candidates.join('|')}`;
+      const url = `/search?q=${encodeURIComponent(payload)}&type=product&section_id=${encodeURIComponent(renderSection)}`;
+
+      try {
+        const response = await fetch(url, { headers: { Accept: 'text/html' } });
+        if (!response.ok) throw new Error(String(response.status));
+        const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const fragment = parsed.querySelector('[data-blog-tag-products-render]');
+        if (!fragment || !fragment.querySelector('.product-card')) {
+          hide();
+          return;
+        }
+
+        const items = [...fragment.querySelectorAll('.resource-list__item')];
+        const title = (root.dataset.articleTitle || '').toLowerCase();
+
+        /*
+         * Final order:
+         *   1. how many of the article's tags the product carries (the brief),
+         *   2. then, among equal counts, whether the matched tag is named in the
+         *      article title —that is the tag the post is actually about, so
+         *      "Raiden Shogun" beats the generic "Genshin Impact" tag.
+         */
+        const scoreOf = (item) => {
+          const hits = Number(item.dataset.tagHits || 0);
+          const matched = (item.dataset.tagMatches || '').split(';').filter(Boolean);
+          const inTitle = title && matched.some((tag) => title.includes(tag.toLowerCase()));
+          return hits + (inTitle ? 0.5 : 0);
+        };
+
+        items.sort((a, b) => scoreOf(b) - scoreOf(a));
+
+        root.replaceChildren(...items.slice(0, limit));
+      } catch {
+        hide();
+      }
+    };
+
+    // Only pay for the requests once the block is near the viewport.
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            run();
+          }
+        },
+        { rootMargin: '200px' }
+      );
+      observer.observe(root);
+    } else {
+      run();
+    }
+  })();
+{% endjavascript %}
+
+{% stylesheet %}
+  .block-resource-list {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--gap);
+    min-width: 0;
+    min-height: 0;
+    container-type: inline-size;
+    container-name: resource-list;
+  }
+
+  /* Nothing to show yet (or nothing matched): keep the heading out of the way. */
+  .blog-tag-recommendations:not(:has(.product-card)) {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Blog tag recommendations",
+  "class": "blog-tag-recommendations-wrapper",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Products whose tags match the article's tags. Products matching more of the article's tags are listed first."
+    },
+    {
+      "type": "text",
+      "id": "exclude_tags",
+      "label": "Tags to ignore",
+      "info": "Comma separated. Tags that describe the post rather than a product family.",
+      "default": "Collectibles, Figure Details, Scale Figure, News, Guide"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Products to show",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "text",
+      "id": "render_section_id",
+      "label": "Search-template render section",
+      "info": "Section id that draws the cards. Run `node src/patch-search-render-section.js` if cards stop appearing."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_gap",
+      "label": "Horizontal gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "rows_gap",
+      "label": "Vertical gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap above the products",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "placeholder": "None"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "Left padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "Right padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog tag recommendations"
+    }
+  ]
+}
+{% endschema %}
+

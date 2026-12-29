@@ -1,0 +1,1080 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "text_geNhdX": {
+          "type": "text",
+          "name": "Title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}<\/h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-primary--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "group_crLdne": {
+          "type": "group",
+          "name": "Shopping",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 10,
+            "border_color": "{{ settings.color_palette.color3 }}",
+            "border_radius": 0,
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "text_44JHXh": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "<p>Shopping<\/p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "center",
+                "type_preset": "h2",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "accordion_9netRN": {
+              "type": "accordion",
+              "name": "t:names.accordion",
+              "settings": {
+                "icon": "caret",
+                "dividers": true,
+                "divider_color": "{{ settings.color_palette.color3 }}",
+                "type_preset": "h4",
+                "background_color": "",
+                "text_color": "",
+                "border": "solid",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "{{ settings.color_palette.color3 }}",
+                "border_radius": 8,
+                "padding-block-start": 6,
+                "padding-block-end": 6,
+                "padding-inline-start": 15,
+                "padding-inline-end": 15
+              },
+              "blocks": {
+                "accordion_row_99DjXK": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "What payment methods do you accept?",
+                    "open_by_default": true,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_YPdi4B": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>We accept payment by Credit\/Debit Cards, PayPal, Google Pay and Apple Pay. We offer a secure online payment method powered by PayPal, the world's largest online payment platform, ensuring that your payment is safe and well-protected. With PayPal, you can purchase products using credit cards such as Visa, MasterCard, Discover, and American Express, as well as debit cards or electronic checks linked to your regular bank account.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_YPdi4B"
+                  ]
+                },
+                "accordion_row_cVdgRJ": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Will you keep my credit card information on file?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_cNTHqw": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>We don’t have access to credit card information. Our trusted payment partners, whom you probably know already do that (like paypal!) and they don’t share that information with us.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_cNTHqw"
+                  ]
+                },
+                "accordion_row_TYbG8m": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Do you charge sales tax or any customs fee?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_HAtEfa": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>When your ordered package arrives in your specified country or region, import duties, value-added taxes, or any other applicable taxes may be incurred. We are not responsible for these charges. In regions where additional taxes apply, the system will automatically calculate the corresponding fees and display them on the checkout page.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_HAtEfa"
+                  ]
+                }
+              },
+              "block_order": [
+                "accordion_row_99DjXK",
+                "accordion_row_cVdgRJ",
+                "accordion_row_TYbG8m"
+              ]
+            }
+          },
+          "block_order": [
+            "text_44JHXh",
+            "accordion_9netRN"
+          ]
+        },
+        "group_pNYhTd": {
+          "type": "group",
+          "name": "Orders",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 10,
+            "border_color": "{{ settings.color_palette.color3 }}",
+            "border_radius": 0,
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "text_eac9dP": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "<p>Orders<\/p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "center",
+                "type_preset": "h2",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "accordion_iVifeV": {
+              "type": "accordion",
+              "name": "t:names.accordion",
+              "settings": {
+                "icon": "caret",
+                "dividers": true,
+                "divider_color": "{{ settings.color_palette.color3 }}",
+                "type_preset": "h4",
+                "background_color": "",
+                "text_color": "",
+                "border": "solid",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "{{ settings.color_palette.color3 }}",
+                "border_radius": 8,
+                "padding-block-start": 6,
+                "padding-block-end": 6,
+                "padding-inline-start": 15,
+                "padding-inline-end": 15
+              },
+              "blocks": {
+                "accordion_row_FzVckr": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "About Pre-Orders",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_dmjVG8": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p><strong>Pre-orders<\/strong><\/p><p>Are you tired of missing releases of highly sought after collectibles and toys that have sold out? Pre-ordering products helps you avoid this frustration and makes the process a hassle-free and enjoyable experience!<\/p><p>Once a manufacturer announces a new item and gives us the ok to publish, we will list it for presale with an estimated arrival date. A Pre-Order means we are taking advanced orders for the item. It has either not been released or has not yet arrived at our warehouse.<\/p><p><strong>Pre-order Arrival Dates<\/strong><\/p><p>Every product on pre-order lists has an estimated arrival month. Our product team is in constant contact with all of the different vendors we work with to try to obtain the most up to date information as possible. Once we are told something has changed, we will update the listings.<\/p><p>We would all like pre-orders to show up within the expected time frame, but unfortunately the toy and collectable industry can have some delays. The expected arrival date is an estimate; there are no guarantees for exactly when pre-ordered products will arrive. No compensation can be given for pre-orders that arrive late. We don't recommend pre-ordering products as gifts or for special occasions that are time sensitive due to the possibility of delays.<\/p><p><strong>What does it mean when it says Quarter arrival?<\/strong><\/p><p>This is the estimate of arrival for a preorder item. This means the item is expected within a window of arrival and an exact month is not yet available. Here's a break down of each quarter and what it consists of:<\/p><p>Quarter 1 is January - March<\/p><p>Quarter 2 is April - June<\/p><p>Quarter 3 is July - September<\/p><p>Quarter 4 is October - December<\/p><p>Pre-order Cancelation<\/p><p>You can cancel most pre-orders at any time prior to their arrival at our warehouse. All of this can be done by contacting our support team at <strong>Business@hoyotoys.com<\/strong>. in most cases there is a 10% fee to cancel a pre-order item or no fee for store credit.<\/p><p><strong>Pre-order Payment<\/strong><\/p><p>We are on a live payment checkout meaning that orders are charged at time of purchase.<\/p><p><strong>Arrival notices<\/strong><\/p><p>When possible we will send out notification that a pre-order is arriving soon. This will allow you to review your shipping address, and shipping information before your order is processed.<\/p><p>Please note we are unable to do this for all products; we are dependent on how much notification our vendors give us prior to shipping.<\/p><p><strong>Pre-order Pricing<\/strong><\/p><p>Due to the nature of pre-orders, pricing may sometimes change after we list the product for presale.<\/p><p>If the price is reduced and your item is still on pre-order, your price will be adjusted so you receive the lowest price.<\/p><p>In rare circumstances, mandatory price changes may happen to a pre-order. This could occur when we receive a solicitation from a vendor with a pricing error or when product import tariffs are assessed by the United States government. In the event that the price increases, we will notify affected customers. As always you are free to cancel your pre-order at any time.<\/p><p><strong>Pre-order Address Changes<\/strong><\/p><p>Please contact our support team at <strong>business@hoyotoys.com<\/strong> for assistance with updating an address on your order. Updating your default account address will NOT update previously placed orders. Please contact us for assistance with changes to orders already placed.<\/p><p><strong>Pre-order Fulfillment<\/strong><\/p><p>We work hard to fill every pre-order we take, but occasionally a situation may be out of our control. If we cannot fill your pre-order, we will contact you and give options and estimated arrival. if you wish to cancel it there will be no cancellation fee for this.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_dmjVG8"
+                  ]
+                },
+                "accordion_row_RtDYyj": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "What do I do if I entered an incorrect shipping address?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_xEA7eC": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Please contact us as soon as possible and we will help you to make sure you will receive your order at the correct address.Kindly provide us with your full name and order number. <a href=\"https:\/\/hoyotoys.com\/pages\/contact\"><strong>Contact us now<\/strong><\/a><\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_xEA7eC"
+                  ]
+                },
+                "accordion_row_GjFx8H": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Can I cancel or change my order?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_dtedBU": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>If your order hasn’t been processed yet, we will help you to change the items you wish to replace.<\/p><p>Cancellation of an order is possible as long as the order hasn’t been shipped yet. A cancellation fee of 10% is charged to a customer who wants to cancel their order.  Cancellation of an order is not possible for orders that have already been shipped.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_dtedBU"
+                  ]
+                },
+                "accordion_row_AmRhFw": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "I only received part of the order. Is that normal?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_e68Rag": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>The items in the order may be shipped separately. Please check the tracking information emails from us. If you didn't receive the emails, please contact our customer service: <strong>business@hoyotoys.com.<\/strong><\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_e68Rag"
+                  ]
+                }
+              },
+              "block_order": [
+                "accordion_row_FzVckr",
+                "accordion_row_RtDYyj",
+                "accordion_row_GjFx8H",
+                "accordion_row_AmRhFw"
+              ]
+            }
+          },
+          "block_order": [
+            "text_eac9dP",
+            "accordion_iVifeV"
+          ]
+        },
+        "group_Wh3A4q": {
+          "type": "group",
+          "name": "Shipping",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 10,
+            "border_color": "{{ settings.color_palette.color3 }}",
+            "border_radius": 0,
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "text_RAJw8L": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "<p>Shipping & Delivery<\/p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "center",
+                "type_preset": "h2",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "accordion_E8BDXk": {
+              "type": "accordion",
+              "name": "t:names.accordion",
+              "settings": {
+                "icon": "caret",
+                "dividers": true,
+                "divider_color": "{{ settings.color_palette.color3 }}",
+                "type_preset": "h4",
+                "background_color": "",
+                "text_color": "",
+                "border": "solid",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "{{ settings.color_palette.color3 }}",
+                "border_radius": 8,
+                "padding-block-start": 6,
+                "padding-block-end": 6,
+                "padding-inline-start": 15,
+                "padding-inline-end": 15
+              },
+              "blocks": {
+                "accordion_row_CbN9Gk": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "How long does it take to make an item if it is not ready-to-ship?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_r7bAtT": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>For in-stock items, order processing usually takes 3–7 days, and shipping typically takes 7–15 days. For pre-orders, please allow approximately 6–9 months for delivery.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_r7bAtT"
+                  ]
+                },
+                "accordion_row_qBJLFe": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "How is my tracking number?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_CzG98H": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>We recommend you to track your package with USPS if you are in the US, or 17TRACK for the other countries. <\/p><p><a href=\"https:\/\/tools.usps.com\/go\/TrackConfirmAction_input\" target=\"_blank\"><strong>Track with USPS<\/strong><\/a><\/p><p><a href=\"https:\/\/www.17track.net\/en\/\" target=\"_blank\"><strong>Track with 17TRACK<\/strong><\/a><\/p><p><strong>Note:<\/strong> Generally, after the sender ships your package, it will be processed by the carrier, then they scan and enter the tracking information. There might be a delay between these scanning events and tracking availability in their system. Usually, it takes 5-10 days for processing and it takes sometimes longer depending on how fast the postal services are processing shipments, therefore the tracking information may not appear online immediately.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_CzG98H"
+                  ]
+                },
+                "accordion_row_THJ88f": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "My tracking information isn't updating",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_GFUFKq": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Generally, after the sender ships your package, it will be processed by the carrier, then they scan and enter the tracking information. There might be a delay between these scanning events and tracking availability in their system. Usually, it takes 5-10 days for processing and it takes sometimes longer depending on how fast the postal services are processing shipments, therefore the tracking information may not appear online immediately, please try to track again later.<\/p><ul><li>The carrier hasn’t accepted your package yet.<\/li><li>The carrier hasn’t scanned and entered tracking information for your package yet.<\/li><li>Your tracking number is incorrect or invalid.<\/li><li>The item was posted a long time ago, info not available anymore.<\/li><\/ul>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_GFUFKq"
+                  ]
+                },
+                "accordion_row_iKDC7N": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "The tracking number shows that the package was delivered, but it has not arrived at all.",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_GwUwax": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Please contact our customer service: <strong>business@hoyotoys.com<\/strong>.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_GwUwax"
+                  ]
+                },
+                "accordion_row_wpLYEG": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Upon tracking my package it says 'delivery failed'",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_c6Wrj9": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Item was attempted for delivery but failed, this may due to several reasons. Please contact the carrier for clarification. Please be informed that we will NOT be held responsible for packages that have failed to deliver due to:<\/p><ul><li>Item refused by the addressee<\/li><li>Incorrect \/ Illegible \/ Incomplete address<\/li><li>Expired Retention Period – in some countries, receivers are advised to claim their packages in the local post office. If left unclaimed, the parcel will be sent back to our warehouse.<\/li><li>Addressee Absence – Addressee not available at the time of delivery<\/li><li>Customs Policies, Rules, and Regulations<\/li><\/ul><p>If you haven’t received your package, we’d advise you to contact your local post office to arrange a re-delivery or collect your item right away. Generally, the carrier has collection deadline, we’d advise you pick up your package at once, or it might be returned to our warehouse.<\/p><p>If this happens, we will have to wait to see if the package gets returned back to us.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_c6Wrj9"
+                  ]
+                }
+              },
+              "block_order": [
+                "accordion_row_CbN9Gk",
+                "accordion_row_qBJLFe",
+                "accordion_row_THJ88f",
+                "accordion_row_iKDC7N",
+                "accordion_row_wpLYEG"
+              ]
+            }
+          },
+          "block_order": [
+            "text_RAJw8L",
+            "accordion_E8BDXk"
+          ]
+        },
+        "group_KMmai6": {
+          "type": "group",
+          "name": "Returns",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 10,
+            "border_color": "{{ settings.color_palette.color3 }}",
+            "border_radius": 0,
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "text_twMCjV": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "<p>Returns and Exchanges<\/p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "center",
+                "type_preset": "h2",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "accordion_e9tqF8": {
+              "type": "accordion",
+              "name": "t:names.accordion",
+              "settings": {
+                "icon": "caret",
+                "dividers": true,
+                "divider_color": "{{ settings.color_palette.color3 }}",
+                "type_preset": "h4",
+                "background_color": "",
+                "text_color": "",
+                "border": "solid",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "{{ settings.color_palette.color3 }}",
+                "border_radius": 8,
+                "padding-block-start": 6,
+                "padding-block-end": 6,
+                "padding-inline-start": 15,
+                "padding-inline-end": 15
+              },
+              "blocks": {
+                "accordion_row_GBjdap": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "What is HoYo Toys return policy?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_Gbn9Ew": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Please see our <a href=\"\/pages\/refund-policy\" title=\"Refund Policy\">return policy<\/a> for more information on our site.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_Gbn9Ew"
+                  ]
+                },
+                "accordion_row_QHNQ4U": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Where is my refund?",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_G9jLrT": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Once we receive your return and confirm that your return is in new and in good condition, we'll process your return and initiate a refund to the original form of payment.<\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_G9jLrT"
+                  ]
+                },
+                "accordion_row_8C9jU8": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "My tracking information isn't updating",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_zwXEzP": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Generally, after the sender ships your package, it will be processed by the carrier, then they scan and enter the tracking information. There might be a delay between these scanning events and tracking availability in their system. Usually, it takes 5-10 days for processing and it takes sometimes longer depending on how fast the postal services are processing shipments, therefore the tracking information may not appear online immediately, please try to track again later.<\/p><ul><li>The carrier hasn’t accepted your package yet.<\/li><li>The carrier hasn’t scanned and entered tracking information for your package yet.<\/li><li>Your tracking number is incorrect or invalid.<\/li><li>The item was posted a long time ago, info not available anymore.<\/li><\/ul>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_zwXEzP"
+                  ]
+                },
+                "accordion_row_9rd6rH": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "I received a wrong \/ defective item",
+                    "open_by_default": false,
+                    "icon": "none",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_qLqCj8": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>If the product you received is wrong or defective, please contact us  as soon as possible and kindly provide us with your full name, order number and a brief explanation of the issue. <a href=\"\/pages\/contact\" title=\"Contact Us\"><strong>Contact us now<\/strong><\/a><\/p>",
+                        "width": "100%",
+                        "max_width": "none",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_qLqCj8"
+                  ]
+                }
+              },
+              "block_order": [
+                "accordion_row_GBjdap",
+                "accordion_row_QHNQ4U",
+                "accordion_row_8C9jU8",
+                "accordion_row_9rd6rH"
+              ]
+            }
+          },
+          "block_order": [
+            "text_twMCjV",
+            "accordion_e9tqF8"
+          ]
+        }
+      },
+      "block_order": [
+        "text_geNhdX",
+        "group_crLdne",
+        "group_pNYhTd",
+        "group_Wh3A4q",
+        "group_KMmai6"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

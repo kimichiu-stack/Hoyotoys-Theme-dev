@@ -266,8 +266,14 @@ document.addEventListener(
     const { target } = event;
     if (!(target instanceof HTMLElement) || !target.matches('shopify-account')) return;
 
-    const bottom = Math.max(0, Math.round(target.getBoundingClientRect().bottom));
+    const rect = target.getBoundingClientRect();
+    const bottom = Math.max(0, Math.round(rect.bottom));
     target.style.setProperty('--account-dialog-top', `${bottom}px`);
+
+    // Shopify pins the desktop dialog to the viewport inline-end. Match it to the button
+    // instead so the popover opens from the account button on wide screens. The CSS
+    // consumes this through shopify-account::part(dialog).
+    target.style.setProperty('--account-dialog-right', `${Math.max(0, Math.round(window.innerWidth - rect.right))}px`);
   },
   true
 );

@@ -1,0 +1,167 @@
+{%- doc -%}
+  A single HOYO SLIDE slide. Structure mirrors Impact's slide block:
+  a `.content-over-media` container that holds the media, an optional overlay,
+  and the content area (which receives theme blocks such as heading/text/button).
+
+  @param {object} [block] - the slide block
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  assign has_media = false
+  if s.media_type == 'video' and s.video != blank
+    assign has_media = true
+  elsif s.media_type == 'image' and s.image != blank
+    assign has_media = true
+  endif
+
+  # mobile sources: browser only downloads the matching one
+  assign mobile_mp4 = s.video_mobile.sources | where: 'format', 'mp4' | first
+  assign desktop_mp4 = s.video.sources | where: 'format', 'mp4' | first
+-%}
+
+<div
+  class="content-over-media content-over-media--{{ section.settings.media_size }}{% if section.settings.rounded %} content-over-media--rounded{% endif %}"
+  style="--content-over-media-fit: {{ section.settings.media_fit }}; --content-over-media-max-width: {{ section.settings.content_max_width }}px; --content-over-media-overlay: {{ s.overlay_opacity | divided_by: 100.0 }};"
+  {{ block.shopify_attributes }}
+>
+  <div class="content-over-media__media">
+    {%- if s.media_type == 'video' and s.video != blank -%}
+      {%- if s.video_mobile != blank and mobile_mp4 and desktop_mp4 -%}
+        <video
+          class="content-over-media__video"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="metadata"
+          {% if s.video.preview_image %}poster="{{ s.video.preview_image | image_url: width: 1920 }}"{% endif %}
+        >
+          <source media="(max-width: 749px)" src="{{ mobile_mp4.url }}" type="{{ mobile_mp4.mime_type }}">
+          <source src="{{ desktop_mp4.url }}" type="{{ desktop_mp4.mime_type }}">
+        </video>
+      {%- else -%}
+        {{
+          s.video
+          | video_tag: image_size: '1920x', autoplay: true, loop: true, muted: true, controls: false, class: 'content-over-media__video'
+        }}
+      {%- endif -%}
+    {%- elsif s.media_type == 'image' and s.image != blank -%}
+      <picture class="content-over-media__picture">
+        {%- if s.image_mobile != blank -%}
+          <source
+            media="(max-width: 749px)"
+            sizes="100vw"
+            srcset="
+              {{ s.image_mobile | image_url: width: 400 }} 400w,
+              {{ s.image_mobile | image_url: width: 600 }} 600w,
+              {{ s.image_mobile | image_url: width: 832 }} 832w,
+              {{ s.image_mobile | image_url: width: 1200 }} 1200w,
+              {{ s.image_mobile | image_url: width: 1600 }} 1600w
+            "
+          >
+        {%- endif -%}
+        {{
+          s.image
+          | image_url: width: 3840
+          | image_tag:
+            class: 'content-over-media__image',
+            sizes: '100vw',
+            widths: '400,600,832,1200,1600,2000,2600,3200,3840',
+            loading: 'lazy'
+        }}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'content-over-media__placeholder' }}
+    {%- endif -%}
+  </div>
+
+  {%- if s.overlay_opacity > 0 -%}
+    <div class="content-over-media__overlay" aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div class="content-over-media__content content-over-media__content--v-{{ s.content_vertical }} content-over-media__content--h-{{ s.content_alignment }}">
+    <div class="content-over-media__content-inner">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "单页",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "媒体类型",
+      "options": [
+        { "value": "image", "label": "图片" },
+        { "value": "video", "label": "视频" }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "图片",
+      "visible_if": "{{ block.settings.media_type == 'image' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "移动端图片(可选)",
+      "info": "留空 = 手机端也用上面的图片。填了则窄于 750px 时用它,浏览器不会下载另一张。",
+      "visible_if": "{{ block.settings.media_type == 'image' }}"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "视频",
+      "visible_if": "{{ block.settings.media_type == 'video' }}"
+    },
+    {
+      "type": "video",
+      "id": "video_mobile",
+      "label": "移动端视频(可选)",
+      "info": "留空 = 手机端也用上面的视频。填了则窄于 750px 时用它。",
+      "visible_if": "{{ block.settings.media_type == 'video' }}"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "遮罩透明度",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "content_vertical",
+      "label": "垂直位置",
+      "options": [
+        { "value": "top", "label": "顶部" },
+        { "value": "center", "label": "居中" },
+        { "value": "bottom", "label": "底部" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "左右对齐",
+      "options": [
+        { "value": "left", "label": "左对齐" },
+        { "value": "center", "label": "居中" },
+        { "value": "right", "label": "右对齐" }
+      ],
+      "default": "center"
+    }
+  ],
+  "blocks": [{ "type": "@theme" }],
+  "presets": [{ "name": "单页" }]
+}
+{% endschema %}

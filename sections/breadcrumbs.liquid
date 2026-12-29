@@ -1,0 +1,402 @@
+{%- comment -%}
+  Breadcrumb navigation.
+
+  Adapted from the free "Breadcrumb Navigation" section by websensepro:
+  https://github.com/websensepro1/free-shopify-sections/tree/main/breadcrumbs
+
+  Changes made for the Horizon theme:
+    1. Wrapped in the theme's own section grid — `section section--page-width spacing-style`
+       + `{% render 'spacing-padding' %}` — exactly like sections/custom-liquid.liquid.
+       The original used a bare `.page-width` class (which Horizon does not define) plus a
+       hard-coded `padding: 1rem 5rem`, which overflowed the theme grid.
+    2. `template.name` instead of `template`, so suffixed templates such as
+       `product.unofficial-items` are handled too.
+    3. Colour settings default to blank and fall back to the theme's `--color-foreground`
+       so the bar inherits the theme palette until a colour is picked.
+    4. The current page renders as a `<span aria-current="page">` instead of an anchor whose
+       href is rewritten to `javascript:void(0)` by a script.
+    5. JSON-LD names/URLs are emitted through the `json` filter, so quotes in a title can no
+       longer break the structured data.
+{%- endcomment -%}
+
+{%- liquid
+  assign show_breadcrumbs = false
+
+  if section.settings.enable_complete_site
+    assign show_breadcrumbs = true
+  endif
+
+  if template.name == 'product' and section.settings.enable_product_page
+    assign show_breadcrumbs = true
+  endif
+
+  if template.name == 'collection' and section.settings.enable_collection_page
+    assign show_breadcrumbs = true
+  endif
+
+  # Never on the homepage or cart, whatever the toggles say
+  if template.name == 'index' or template.name == 'cart'
+    assign show_breadcrumbs = false
+  endif
+-%}
+
+{%- if show_breadcrumbs -%}
+  {%- style -%}
+    .breadcrumbs {
+      color: {{ section.settings.breadcrumb_text_color | default: 'inherit' }};
+      {%- if section.settings.breadcrumb_bg_color != blank %}
+      background-color: {{ section.settings.breadcrumb_bg_color }};
+      {%- endif -%}
+      {%- if section.settings.breadcrumb_accent_color_bool and section.settings.breadcrumb_accent_color != blank %}
+      --breadcrumbs-accent: {{ section.settings.breadcrumb_accent_color }};
+      {%- endif -%}
+    }
+
+    {%- if section.settings.breadcrumb_block_bg_color != blank %}
+    /*
+     * Full-width band. "Background colour" above paints only the inner <nav>, and the
+     * wrapper below it uses section_width (page-width here), so it can never reach the
+     * edges. The Shopify-generated section wrapper is the only edge-to-edge element,
+     * so the block colour goes there.
+     */
+    #shopify-section-{{ section.id }} {
+      background-color: {{ section.settings.breadcrumb_block_bg_color }};
+    }
+    {%- endif -%}
+
+    /*
+   * Mobile: stop the product breadcrumb at the product's series.
+   * The product title is the [aria-current='page'] span, and the span right before it
+   * is its delimiter — both must go, or a trailing separator is left behind.
+   * Scoped to the product template via .breadcrumbs--product so the same rule cannot
+   * hide the collection name if this section is ever enabled on collection pages.
+   */
+  @media screen and (max-width: 749px) {
+    .breadcrumbs--product [aria-current='page'],
+    .breadcrumbs--product :has(+ [aria-current='page']) {
+      display: none;
+    }
+  }
+
+  .breadcrumb-delimeter:not(:last-child)::after {
+      {%- case section.settings.breadcrumb_delimeter -%}
+        {%- when 'angle_right' -%} content: "›"; font-size: 18px;
+        {%- when 'slash' -%} content: "/"; font-size: 16px;
+        {%- when 'arrow_right' -%} content: "➤"; font-size: 15px;
+        {%- when 'squiggle_arrow' -%} content: "\27FF"; font-size: 25px;
+        {%- when 'right_long' -%} content: "\279E"; font-size: 18px; transform: translateY(5%);
+        {%- when 'double_right' -%} content: "\00BB"; font-size: 20px;
+        {%- when 'diamond_arrow_head' -%} content: "⤞"; font-size: 25px; transform: translateY(5%);
+        {%- when 'heavy_angle_right' -%} content: "\276F"; font-size: 18px; transform: translateY(5%);
+      {%- endcase -%}
+    }
+  {%- endstyle -%}
+{%- endif -%}
+
+<div
+  class="section section--{{ section.settings.section_width }} spacing-style"
+  style="{% render 'spacing-padding', settings: section.settings %}"
+>
+  {%- if show_breadcrumbs -%}
+    <nav class="breadcrumbs breadcrumbs--{{ template.name }}" aria-label="Breadcrumb">
+      {%- if section.settings.breadcrumbs_home_icon_bool -%}
+        <span class="home-icon-container" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5Z" />
+          </svg>
+        </span>
+      {%- endif -%}
+
+      <a href="{{ routes.root_url }}" title="Home">Home</a>
+
+      {%- case template.name -%}
+        {%- when 'article' -%}
+          {%- assign article_bc1 = nil -%}
+          {%- assign article_bc2 = nil -%}
+          {%- assign article_bc3 = nil -%}
+          {%- for link in linklists['main-menu'].links -%}
+            {%- if link.url == blog.url -%}
+              {%- assign article_bc1 = link -%}
+            {%- elsif link.links.size > 0 -%}
+              {%- for clink in link.links -%}
+                {%- if clink.url == blog.url -%}
+                  {%- assign article_bc1 = link -%}
+                  {%- assign article_bc2 = clink -%}
+                {%- elsif clink.links.size > 0 -%}
+                  {%- for gclink in clink.links -%}
+                    {%- if gclink.url == blog.url -%}
+                      {%- assign article_bc1 = link -%}
+                      {%- assign article_bc2 = clink -%}
+                      {%- assign article_bc3 = gclink -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- if article_bc1 -%}<span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ article_bc1.url }}">{{ article_bc1.title }}</a>{%- endif -%}
+          {%- if article_bc2 -%}<span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ article_bc2.url }}">{{ article_bc2.title }}</a>{%- endif -%}
+          {%- if article_bc3 -%}<span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ article_bc3.url }}">{{ article_bc3.title }}</a>{%- endif -%}
+          {%- unless article_bc1 -%}<span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ blog.url }}">{{ blog.title }}</a>{%- endunless -%}
+          <span class="breadcrumb-delimeter" aria-hidden="true"></span>
+          <span aria-current="page">{{ article.title }}</span>
+
+        {%- when 'product' -%}
+          {%- capture product_url_string -%}
+            {%- for collection in product.collections -%}{{ collection.url }}|{%- endfor -%}
+          {%- endcapture -%}
+          {%- assign object_urls = product_url_string | append: product.url | split: '|' -%}
+          {%- assign bc1_t = nil -%}
+          {%- assign bc2_t = nil -%}
+          {%- assign bc3_t = nil -%}
+
+          {%- for link in linklists['main-menu'].links -%}
+            {%- if object_urls contains link.url -%}
+              {%- assign bc1_t = link.title -%}
+              {%- assign bc1_u = link.url -%}
+            {%- endif -%}
+            {%- for clink in link.links -%}
+              {%- if object_urls contains clink.url -%}
+                {%- assign bc1_t = link.title -%}
+                {%- assign bc1_u = link.url -%}
+                {%- assign bc2_t = clink.title -%}
+                {%- assign bc2_u = clink.url -%}
+              {%- endif -%}
+              {%- for gclink in clink.links -%}
+                {%- if object_urls contains gclink.url -%}
+                  {%- assign bc1_t = link.title -%}
+                  {%- assign bc1_u = link.url -%}
+                  {%- assign bc2_t = clink.title -%}
+                  {%- assign bc2_u = clink.url -%}
+                  {%- assign bc3_t = gclink.title -%}
+                  {%- assign bc3_u = gclink.url -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endfor -%}
+          {%- endfor -%}
+
+          {%- if bc1_t -%}<span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ bc1_u }}">{{ bc1_t }}</a>{%- endif -%}
+          {%- if bc2_t -%}<span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ bc2_u }}">{{ bc2_t }}</a>{%- endif -%}
+          {%- if bc3_t -%}<span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ bc3_u }}">{{ bc3_t }}</a>{%- endif -%}
+          <span class="breadcrumb-delimeter" aria-hidden="true"></span>
+          <span aria-current="page">{{ product.title }}</span>
+
+        {%- when 'collection' -%}
+          <span class="breadcrumb-delimeter" aria-hidden="true"></span>
+          <span aria-current="page">{{ collection.title }}</span>
+
+        {%- else -%}
+          {%- for link in linklists['main-menu'].links -%}
+            {%- if link.child_active or link.active -%}
+              <span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ link.url }}">{{ link.title | escape }}</a>
+              {%- for clink in link.links -%}
+                {%- if clink.child_active or clink.active -%}
+                  <span class="breadcrumb-delimeter" aria-hidden="true"></span><a href="{{ clink.url }}">{{ clink.title | escape }}</a>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          {%- endfor -%}
+      {%- endcase -%}
+    </nav>
+  {%- endif -%}
+</div>
+
+{%- if show_breadcrumbs -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ shop.url | append: routes.root_url | json }} }
+        {%- if template.name == 'product' -%}
+          {%- assign p = 2 -%}
+          {%- if bc1_t -%}, { "@type": "ListItem", "position": {{ p }}, "name": {{ bc1_t | json }}, "item": {{ shop.url | append: bc1_u | json }} }{%- assign p = p | plus: 1 -%}{%- endif -%}
+          {%- if bc2_t -%}, { "@type": "ListItem", "position": {{ p }}, "name": {{ bc2_t | json }}, "item": {{ shop.url | append: bc2_u | json }} }{%- assign p = p | plus: 1 -%}{%- endif -%}
+          {%- if bc3_t -%}, { "@type": "ListItem", "position": {{ p }}, "name": {{ bc3_t | json }}, "item": {{ shop.url | append: bc3_u | json }} }{%- assign p = p | plus: 1 -%}{%- endif -%}
+          , { "@type": "ListItem", "position": {{ p }}, "name": {{ product.title | json }}, "item": {{ shop.url | append: product.url | json }} }
+        {%- elsif template.name == 'article' -%}
+          {%- assign p = 2 -%}
+          {%- if article_bc1 -%}, { "@type": "ListItem", "position": {{ p }}, "name": {{ article_bc1.title | json }}, "item": {{ shop.url | append: article_bc1.url | json }} }{%- assign p = p | plus: 1 -%}{%- endif -%}
+          {%- if article_bc2 -%}, { "@type": "ListItem", "position": {{ p }}, "name": {{ article_bc2.title | json }}, "item": {{ shop.url | append: article_bc2.url | json }} }{%- assign p = p | plus: 1 -%}{%- endif -%}
+          {%- if article_bc3 -%}, { "@type": "ListItem", "position": {{ p }}, "name": {{ article_bc3.title | json }}, "item": {{ shop.url | append: article_bc3.url | json }} }{%- assign p = p | plus: 1 -%}{%- endif -%}
+          {%- unless article_bc1 -%}, { "@type": "ListItem", "position": {{ p }}, "name": {{ blog.title | json }}, "item": {{ shop.url | append: blog.url | json }} }{%- assign p = p | plus: 1 -%}{%- endunless -%}
+          , { "@type": "ListItem", "position": {{ p }}, "name": {{ article.title | json }}, "item": {{ shop.url | append: article.url | json }} }
+        {%- elsif template.name == 'collection' -%}
+          , { "@type": "ListItem", "position": 2, "name": {{ collection.title | json }}, "item": {{ shop.url | append: collection.url | json }} }
+        {%- endif -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% stylesheet %}
+  /*
+   * 产品详情页:面包屑的上下间距(2026-10-09)
+   *
+   * 间距本来由本 section 的 "Top / Bottom padding" 设置
+   * (section.settings.padding-block-start / -end,通过 spacing-padding 输出到
+   * .section 的内联 --padding-block-*),但那些设置只能填 px,表达不了视口相对值,
+   * 而且下内边距(原 10px)在详情页不需要,所以这里一并覆盖。
+   * 选择器特异性(0,3,0)高于主题的 .spacing-style(0,1,0),不需要 !important;
+   * 用 :has() 限定"里面装着产品面包屑的容器",因此只影响产品模板,不影响
+   * 集合页 / 文章页使用同一个 section 时的间距。
+   * 注:覆盖后,主题编辑器里的 "Top padding" / "Bottom padding" 在产品页不再生效。
+   */
+  .section.spacing-style:has(> .breadcrumbs--product) {
+    padding-block-start: 10px;
+    padding-block-end: 10px;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--body-normal);
+  }
+
+  .home-icon-container {
+    display: inline-flex;
+    margin-inline-end: var(--margin-2xs);
+  }
+
+  .breadcrumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+
+  .breadcrumbs [aria-current='page'] {
+    color: var(--breadcrumbs-accent, inherit);
+    text-decoration: none;
+  }
+
+  .breadcrumb-delimeter:not(:last-child)::after {
+    display: inline-block;
+    margin-inline: var(--margin-sm) var(--margin-xs);
+    speak: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "HOYO Breadcrumbs",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "breadcrumbs_home_icon_bool",
+      "label": "Use home icon",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "breadcrumb_delimeter",
+      "label": "Delimiter icon",
+      "options": [
+        { "value": "angle_right", "label": "Angle right" },
+        { "value": "slash", "label": "Slash" },
+        { "value": "arrow_right", "label": "Arrow right" },
+        { "value": "squiggle_arrow", "label": "Squiggle arrow" },
+        { "value": "right_long", "label": "Right long" },
+        { "value": "double_right", "label": "Double right" },
+        { "value": "diamond_arrow_head", "label": "Diamond arrow head" },
+        { "value": "heavy_angle_right", "label": "Heavy angle right" }
+      ],
+      "default": "angle_right"
+    },
+    {
+      "type": "color",
+      "id": "breadcrumb_bg_color",
+      "label": "Background colour",
+      "info": "Leave empty for no background."
+    },
+    {
+      "type": "color",
+      "id": "breadcrumb_block_bg_color",
+      "label": "Block background colour (full width)",
+      "info": "Paints the whole breadcrumb section edge to edge. Leave empty to keep the page background."
+    },
+    {
+      "type": "color",
+      "id": "breadcrumb_text_color",
+      "label": "Breadcrumb colour",
+      "info": "Leave empty to inherit the theme colour."
+    },
+    {
+      "type": "checkbox",
+      "id": "breadcrumb_accent_color_bool",
+      "label": "Highlight the current page",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "breadcrumb_accent_color",
+      "label": "Current page colour"
+    },
+    {
+      "type": "header",
+      "content": "Visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_product_page",
+      "label": "Show on product pages"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_collection_page",
+      "label": "Show on collection pages"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_complete_site",
+      "label": "Show everywhere",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page" },
+        { "value": "full-width", "label": "Full" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "HOYO Breadcrumbs"
+    }
+  ]
+}
+{% endschema %}

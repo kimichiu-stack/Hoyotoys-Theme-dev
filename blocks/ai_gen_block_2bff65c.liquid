@@ -1,0 +1,551 @@
+{%- doc -%}
+  Article share row.
+
+  Rewritten from the Shopify AI-generated version, which rendered a row of
+  42px brand-coloured squares, spoke Chinese ("分享这篇文章", "链接已复制") on an
+  English storefront, and had no hover feedback beyond a brightness filter.
+
+  Now:
+
+    * three shapes, mirroring the common share-row patterns: brand-coloured
+      circles, brand-coloured rounded squares, or one monochrome pill with
+      hairline dividers between the icons,
+    * hover lifts the button or tints the icon with its own brand colour,
+    * the copy button swaps to a checkmark and announces the result for screen
+      readers, then returns to normal after 2s,
+    * English labels and aria text, sizes taken from the theme's spacing scale,
+    * honours `prefers-reduced-motion`.
+
+  @example
+  {% content_for 'block', type: 'ai_gen_block_2bff65c', id: 'article-share' %}
+{%- enddoc -%}
+
+{% liquid
+  assign ai_gen_id = block.id | replace: '_', '' | downcase
+  assign share_style = block.settings.style | default: 'circle'
+  assign share_url = canonical_url | default: request.origin
+  assign share_title = article.title | default: shop.name
+  assign share_image = blank
+  if article.image
+    assign share_image = article.image | image_url: width: 1200
+  endif
+
+  assign rounded_radius = block.settings.corner_radius
+  if share_style == 'circle'
+    assign rounded_radius = block.settings.icon_size
+  endif
+%}
+
+{% style %}
+  .share-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    {%- if block.settings.text_color != blank %}
+    color: {{ block.settings.text_color }};
+    {%- endif %}
+  }
+
+  .share-{{ ai_gen_id }}__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-md, 12px);
+  }
+
+  .share-{{ ai_gen_id }}__label {
+    font-size: var(--font-size--sm, 0.875rem);
+    line-height: 1.3;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60, 0.6));
+  }
+
+  .share-{{ ai_gen_id }}__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .share-{{ ai_gen_id }}__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    padding: 0;
+    color: #ffffff;
+    background: var(--share-brand, #333333);
+    border: 0;
+    border-radius: {{ rounded_radius }}px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: translate 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .share-{{ ai_gen_id }}__link:hover {
+    translate: 0 -2px;
+    box-shadow: 0 6px 14px rgb(var(--color-shadow-rgb, 0 0 0) / 0.18);
+  }
+
+  .share-{{ ai_gen_id }}__link:active {
+    translate: 0 0;
+    box-shadow: none;
+  }
+
+  .share-{{ ai_gen_id }}__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .share-{{ ai_gen_id }}__icon {
+    display: block;
+    width: calc({{ block.settings.icon_size }}px * 0.45);
+    height: calc({{ block.settings.icon_size }}px * 0.45);
+    fill: currentColor;
+  }
+
+  /* Copy feedback: swap the clipboard for a checkmark while the status shows. */
+  .share-{{ ai_gen_id }}__icon--done {
+    display: none;
+  }
+
+  .share-{{ ai_gen_id }}__link[data-copied='true'] .share-{{ ai_gen_id }}__icon--copy {
+    display: none;
+  }
+
+  .share-{{ ai_gen_id }}__link[data-copied='true'] .share-{{ ai_gen_id }}__icon--done {
+    display: block;
+  }
+
+  .share-{{ ai_gen_id }}__status {
+    font-size: var(--font-size--xs, 0.8125rem);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  /* ---- One monochrome pill, hairline dividers, brand colour on hover ---- */
+  .share-{{ ai_gen_id }}--bar .share-{{ ai_gen_id }}__list {
+    gap: 0;
+    padding: 0;
+    background: rgb(var(--color-foreground-rgb) / 0.03);
+    border: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10));
+    border-radius: {{ block.settings.corner_radius }}px;
+    overflow: hidden;
+  }
+
+  .share-{{ ai_gen_id }}--bar .share-{{ ai_gen_id }}__link {
+    width: calc({{ block.settings.icon_size }}px + 6px);
+    background: transparent;
+    color: var(--color, var(--color-foreground));
+    border-radius: 0;
+  }
+
+  .share-{{ ai_gen_id }}--bar .share-{{ ai_gen_id }}__link + .share-{{ ai_gen_id }}__link {
+    box-shadow: inset 1px 0 0 rgb(var(--color-foreground-rgb) / var(--opacity-10));
+  }
+
+  .share-{{ ai_gen_id }}--bar .share-{{ ai_gen_id }}__link:hover {
+    translate: none;
+    box-shadow: none;
+    color: var(--share-brand, var(--color-foreground));
+    background: color-mix(in srgb, var(--share-brand, transparent) 10%, transparent);
+  }
+
+  .share-{{ ai_gen_id }}--bar .share-{{ ai_gen_id }}__link:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .share-{{ ai_gen_id }}__link {
+      transition: none;
+    }
+
+    .share-{{ ai_gen_id }}__link:hover {
+      translate: none;
+    }
+  }
+{% endstyle %}
+
+<div class="share-{{ ai_gen_id }} share-{{ ai_gen_id }}--{{ share_style }}" {{ block.shopify_attributes }}>
+  <div class="share-{{ ai_gen_id }}__inner">
+    {%- if block.settings.label != blank -%}
+      <span class="share-{{ ai_gen_id }}__label">{{ block.settings.label }}</span>
+    {%- endif -%}
+
+    <ul class="share-{{ ai_gen_id }}__list" role="list">
+      {%- if block.settings.show_facebook -%}
+        <li>
+          <a
+            class="share-{{ ai_gen_id }}__link"
+            style="--share-brand: #1877F2"
+            href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on Facebook"
+            title="Facebook"
+          >
+            <svg class="share-{{ ai_gen_id }}__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M13.4 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.2V13H10v8h3.4z"/>
+            </svg>
+          </a>
+        </li>
+      {%- endif -%}
+
+      {%- if block.settings.show_x -%}
+        <li>
+          <a
+            class="share-{{ ai_gen_id }}__link"
+            style="--share-brand: #000000"
+            href="https://twitter.com/intent/tweet?url={{ share_url | url_encode }}&amp;text={{ share_title | url_encode }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on X"
+            title="X"
+          >
+            <svg class="share-{{ ai_gen_id }}__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-7.1L5.8 22H2.6l7.3-8.4L2.1 2h6.5l4.4 6.5L18.9 2zm-1.1 18h1.7L7.6 3.9H5.8L17.8 20z"/>
+            </svg>
+          </a>
+        </li>
+      {%- endif -%}
+
+      {%- if block.settings.show_reddit -%}
+        <li>
+          <a
+            class="share-{{ ai_gen_id }}__link"
+            style="--share-brand: #FF4500"
+            href="https://www.reddit.com/submit?url={{ share_url | url_encode }}&amp;title={{ share_title | url_encode }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on Reddit"
+            title="Reddit"
+          >
+            <svg class="share-{{ ai_gen_id }}__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/>
+            </svg>
+          </a>
+        </li>
+      {%- endif -%}
+
+      {%- if block.settings.show_pinterest and share_image != blank -%}
+        <li>
+          <a
+            class="share-{{ ai_gen_id }}__link"
+            style="--share-brand: #E60023"
+            href="https://pinterest.com/pin/create/button/?url={{ share_url | url_encode }}&amp;media={{ share_image | url_encode }}&amp;description={{ share_title | url_encode }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on Pinterest"
+            title="Pinterest"
+          >
+            <svg class="share-{{ ai_gen_id }}__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2a10 10 0 0 0-3.6 19.3c0-.8 0-1.8.2-2.6l1.3-5.5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.9-2.5.9 0 1.3.7 1.3 1.6 0 1-.6 2.4-.9 3.8-.3 1.1.6 2 1.7 2 2 0 3.5-2.1 3.5-5.2 0-2.7-1.9-4.6-4.7-4.6-3.2 0-5.1 2.4-5.1 4.9 0 1 .4 2.1.9 2.7.1.2.2.3.1.6l-.3 1.1c0 .2-.2.3-.5.2-1.4-.7-2.3-2.8-2.3-4.5 0-3.7 2.7-7.1 7.8-7.1 4.1 0 7.3 2.9 7.3 6.8 0 4.1-2.6 7.4-6.2 7.4-1.2 0-2.3-.6-2.7-1.3l-.8 3.1c-.3 1-.9 2-1.3 2.7A10 10 0 1 0 12 2z"/>
+            </svg>
+          </a>
+        </li>
+      {%- endif -%}
+
+      {%- if block.settings.show_linkedin -%}
+        <li>
+          <a
+            class="share-{{ ai_gen_id }}__link"
+            style="--share-brand: #0A66C2"
+            href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url | url_encode }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on LinkedIn"
+            title="LinkedIn"
+          >
+            <svg class="share-{{ ai_gen_id }}__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5.2 3.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM3.3 9.5h3.8V21H3.3V9.5zm6.2 0h3.6v1.6h.1c.5-.9 1.7-2 3.5-2 3.8 0 4.5 2.5 4.5 5.7V21h-3.8v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9.5V9.5z"/>
+            </svg>
+          </a>
+        </li>
+      {%- endif -%}
+
+      {%- if block.settings.show_discord -%}
+        <li>
+          {%- if block.settings.discord_invite_url != blank -%}
+            <a
+              class="share-{{ ai_gen_id }}__link"
+              style="--share-brand: #5865F2"
+              href="{{ block.settings.discord_invite_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Join our Discord"
+              title="Discord"
+            >
+              <svg class="share-{{ ai_gen_id }}__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
+              </svg>
+            </a>
+          {%- else -%}
+            {% # Discord has no web share intent: without an invite link the icon copies
+               # the article URL instead, ready to paste into a Discord message. %}
+            <button
+              class="share-{{ ai_gen_id }}__link"
+              style="--share-brand: #5865F2"
+              type="button"
+              data-copy-url="{{ share_url | escape }}"
+              data-copied-message="Link copied — paste it into Discord"
+              aria-label="Copy link to share on Discord"
+              title="Copy link for Discord"
+            >
+              <svg class="share-{{ ai_gen_id }}__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
+              </svg>
+            </button>
+          {%- endif -%}
+        </li>
+      {%- endif -%}
+
+      {%- if block.settings.show_email -%}
+        <li>
+          <a
+            class="share-{{ ai_gen_id }}__link"
+            style="--share-brand: #EAB308"
+            href="mailto:?subject={{ share_title | url_encode }}&amp;body={{ share_url | url_encode }}"
+            aria-label="Share by email"
+            title="Email"
+          >
+            <svg class="share-{{ ai_gen_id }}__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.6 2L12 11.3 19.4 7H4.6zM4 8.6V17h16V8.6l-7.4 4.3a1 1 0 0 1-1.2 0L4 8.6z"/>
+            </svg>
+          </a>
+        </li>
+      {%- endif -%}
+
+      {%- if block.settings.show_copy -%}
+        <li>
+          <button
+            class="share-{{ ai_gen_id }}__link"
+            style="--share-brand: #333333"
+            type="button"
+            data-copy-url="{{ share_url | escape }}"
+            aria-label="Copy link to this article"
+            title="Copy link"
+          >
+            <svg class="share-{{ ai_gen_id }}__icon share-{{ ai_gen_id }}__icon--copy" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/>
+            </svg>
+            <svg class="share-{{ ai_gen_id }}__icon share-{{ ai_gen_id }}__icon--done" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+            </svg>
+          </button>
+        </li>
+      {%- endif -%}
+    </ul>
+
+    <span class="share-{{ ai_gen_id }}__status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const root = document.querySelector('.share-{{ ai_gen_id }}');
+    if (!root || root.dataset.shareReady === 'true') return;
+    root.dataset.shareReady = 'true';
+
+    // The copy-link button and the Discord fallback both copy the article URL.
+    const buttons = root.querySelectorAll('[data-copy-url]');
+    if (!buttons.length) return;
+
+    const status = root.querySelector('.share-{{ ai_gen_id }}__status');
+    let resetTimer;
+
+    const flash = (message, button, ok) => {
+      status.textContent = message;
+      // Only buttons carrying the clipboard/checkmark icon pair swap glyphs.
+      button.dataset.copied = ok ? 'true' : 'false';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        status.textContent = '';
+        delete button.dataset.copied;
+      }, 2000);
+    };
+
+    const legacyCopy = (value) => {
+      const field = document.createElement('textarea');
+      field.value = value;
+      field.setAttribute('readonly', '');
+      field.style.position = 'absolute';
+      field.style.left = '-9999px';
+      root.appendChild(field);
+      field.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      field.remove();
+      return ok;
+    };
+
+    buttons.forEach((button) => {
+      const originalLabel = button.getAttribute('aria-label');
+      const doneMessage = button.dataset.copiedMessage || 'Link copied';
+
+      button.addEventListener('click', async () => {
+        const url = button.getAttribute('data-copy-url');
+        let ok = false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(url);
+            ok = true;
+          } catch {
+            ok = legacyCopy(url);
+          }
+        } else {
+          ok = legacyCopy(url);
+        }
+
+        button.setAttribute('aria-label', ok ? doneMessage : originalLabel);
+        flash(ok ? doneMessage : 'Copy failed — please copy the address bar', button, ok);
+        if (ok) setTimeout(() => button.setAttribute('aria-label', originalLabel), 2000);
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Blog share icons",
+  "tag": null,
+  "class": "blog-share-block",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Share:"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        {
+          "value": "circle",
+          "label": "Brand circles"
+        },
+        {
+          "value": "rounded",
+          "label": "Brand rounded squares"
+        },
+        {
+          "value": "bar",
+          "label": "Monochrome bar"
+        }
+      ],
+      "default": "circle"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Button size",
+      "min": 32,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "info": "Only used by the rounded squares and the bar",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Block width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "placeholder": "Default"
+    },
+    {
+      "type": "header",
+      "content": "Platforms"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_facebook",
+      "label": "Facebook",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_x",
+      "label": "X",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reddit",
+      "label": "Reddit",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pinterest",
+      "label": "Pinterest",
+      "info": "Needs a featured image on the article",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_linkedin",
+      "label": "LinkedIn",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discord",
+      "label": "Discord",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "discord_invite_url",
+      "label": "Discord invite link",
+      "info": "Leave empty and the Discord icon copies the article link instead — Discord has no web share window, so pasting is how it is shared.",
+      "visible_if": "{{ block.settings.show_discord }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_email",
+      "label": "Email",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_copy",
+      "label": "Copy link",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog share icons"
+    }
+  ]
+}
+{% endschema %}

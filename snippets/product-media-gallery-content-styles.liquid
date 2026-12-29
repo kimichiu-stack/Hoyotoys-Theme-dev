@@ -124,4 +124,73 @@
   .product-media-container--zoomable.product-media-container--image {
     cursor: zoom-in;
   }
+
+  /* ------------------------------------------------------------------
+     Product media gallery carousel arrows — frosted glass control.
+
+     Base geometry and colour follow thegadgetflow.com: their product-gallery nav
+     buttons (.gfl-single-slider-button-next / -prev in the .gfl-single-product
+     module) are 55px true circles of rgba(197,197,197,.3) carrying a DARK glyph,
+     inset 10px from the gallery edges.
+
+     The frosted-glass treatment is layered on top: backdrop blur, a hairline white
+     border and inset highlights.
+
+     Why the DARK glyph matters: the theme ships a WHITE arrow, which can only be read
+     against a dark surface, so a translucent light surface made it disappear on light
+     product photography. A dark glyph reads on both — over a white image the circle
+     resolves to ~#EDEDED (glyph contrast ~14:1) and over a dark image to ~0.30
+     luminance (~5.7:1). Because the glyph is dark, brightness() in the backdrop
+     filter is now safe and actively helps dark media (it lifts the surface under a
+     dark glyph) instead of blowing the glyph out.
+
+     Uses the theme's built-in icon_shape 'circle' control, which supplies the shape
+     class and switches slideshow-arrows to mix-blend-mode: normal — without that the
+     theme's difference blend would invert this surface.
+     ------------------------------------------------------------------ */
+  .media-gallery--carousel slideshow-arrows .slideshow-control.slideshow-control--shape-circle {
+    width: 55px;
+    height: 55px;
+    padding: 0;
+    background-color: rgb(197 197 197 / 30%);
+    color: var(--color-foreground);
+    border: 1px solid rgb(var(--color-white-rgb) / 0.35);
+    border-radius: var(--style-border-radius-50);
+    -webkit-backdrop-filter: blur(4px) saturate(170%) brightness(1.45);
+    backdrop-filter: blur(4px) saturate(170%) brightness(1.45);
+    box-shadow:
+      inset 0 1.3px 1px -0.5px rgb(var(--color-white-rgb) / 0.7),
+      inset 0 -1.3px 1px -0.5px rgb(var(--color-white-rgb) / 0.32),
+      inset 0 0 8px rgb(var(--color-white-rgb) / 0.07),
+      0 2px 7px rgb(0 0 0 / 0.28);
+    transition:
+      translate 0.16s ease,
+      box-shadow 0.16s ease,
+      background-color 0.16s ease;
+  }
+
+  /* The lift uses the individual `translate` property, never the `transform` shorthand.
+     The previous control carries the theme's flip-x (scale: -1 1), so a transitioning
+     `transform` would have to be recomposed with that separate `scale` every frame — on a
+     negatively scaled layer that produced a visible wobble, and only on the mirrored
+     (left) button. `translate` and `scale` are both individual transform properties and
+     compose in the spec order without that recomposition. */
+
+  .media-gallery--carousel slideshow-arrows .slideshow-control.slideshow-control--shape-circle:hover {
+    background-color: rgb(197 197 197 / 50%);
+    translate: 0 -1px;
+    box-shadow:
+      inset 0 1.3px 1px -0.5px rgb(var(--color-white-rgb) / 0.85),
+      inset 0 -1.3px 1px -0.5px rgb(var(--color-white-rgb) / 0.4),
+      inset 0 0 9px rgb(var(--color-white-rgb) / 0.1),
+      0 6px 14px rgb(0 0 0 / 0.32);
+  }
+
+  /* The reference insets its buttons 10px from the gallery edges. The theme achieves
+     that with asymmetric mirrored padding on the control, which the circle above
+     replaces, so inset the container instead (--padding-sm is 0.7rem). */
+  .media-gallery--carousel slideshow-arrows[position='center'] {
+    padding-inline: var(--padding-sm);
+  }
+
 {% endstylesheet %}

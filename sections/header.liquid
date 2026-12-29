@@ -475,8 +475,8 @@
       %}
     {% endcapture %}
 
-    {% assign stripped_content = content | strip %}
-    {% if stripped_content != blank %}
+    {% assign content = content | strip %}
+    {% if content != blank %}
       <div
         class="{{ class | strip }}"
         ref="headerRowTop"
@@ -684,12 +684,6 @@
     }
   }
 
-  /* A view-transition-name makes the header a backdrop root, so the menu drawer's backdrop-filter
-     would dim only the header instead of the page. */
-  .header[data-sticky-state='active']:has(.menu-drawer-container[open]) {
-    view-transition-name: none;
-  }
-
   .header[data-sticky-state='idle'] {
     opacity: 0;
   }
@@ -849,6 +843,29 @@
     }
   }
 
+  /*
+   * 菜单保持居中,不依赖"菜单独占整列"(2026-10-09)。
+   *
+   * 主题上面那条规则带了 header-menu:only-child —— 只有当菜单是这一列里**唯一**
+   * 的子元素时才居中。货币选择器之类的第三方组件插进同一列后,这个条件不成立,
+   * 规则失效、菜单会整体贴到左边(实测:菜单起点从约 19% 跑到约 5%)。
+   *
+   * 这里补一条等价规则:选择器多了 .header__row--bottom 和 .header__column--center
+   * 两层类名,特异性(0,3,1)高于上面那条(0,2,2),稳赢且与加载顺序无关。
+   */
+  .header__row--bottom .header__column--center .overflow-menu::part(list) {
+    justify-content: center;
+  }
+
+  /*
+   * 菜单项垂直居中(2026-10-09)。
+   * 菜单行右侧插了货币选择器后,菜单文字看着比它高 —— 一行就够:让菜单项在
+   * .menu-list 里居中对齐。之前我在这里写过 trigger / link 两条规则,是多余的,已删。
+   */
+  .menu-list {
+    align-items: center;
+  }
+
   .header__column--right {
     gap: var(--gap-xl);
     justify-content: flex-end;
@@ -932,6 +949,25 @@
         grid-area: leftB;
       }
 
+      /* Pin glyphs to the content edge of the 44px bookend; keep the full tap target.
+         2026-10-09 修正:原来只写一个类名(0,1,0),被主题里
+         `.menu-drawer-container .header__icon--summary`(0,2,0)给的
+         `justify-content: center; padding: var(--padding-lg)` 压掉,
+         所以图标一直是"居中 + 带内边距",看着没左对齐。
+         注意:同特异性不够 —— 编译产物里本段在主题那条规则**之前**,打平就是主题赢,
+         所以这里补上祖先 .menu-drawer-container 提到(0,3,0),且与主题同上下文。 */
+      .menu-drawer-container .header__icon--menu.header__icon--menu {
+        justify-content: flex-start;
+        padding-inline: 0;
+      }
+
+      /* .header-drawer-icon 自带 margin: auto;在 flex 行里 auto 外边距会吃掉
+         剩余空间继续把图标居中,所以要把行内方向的 auto 去掉(纵向保留,继续垂直居中)。 */
+      .header__icon--summary.header__icon--menu .header-drawer-icon {
+        margin-inline-start: 0;
+        margin-inline-end: auto;
+      }
+
       header-actions {
         grid-area: rightB;
         justify-content: flex-end;
@@ -969,6 +1005,20 @@
 
     .search-action {
       grid-area: leftB;
+    }
+
+    /* Pin glyphs to the content edge of the 44px bookend; keep the full tap target.
+       2026-10-09 修正:与上面 @media 块里的同一处保持一致 —— 单类名压不过主题的
+       `.menu-drawer-container .header__icon--summary`(0,2,0),这里补上祖先提到(0,3,0),
+       并把 .header-drawer-icon 的 margin:auto 关掉。 */
+    .menu-drawer-container .header__icon--menu.header__icon--menu {
+      justify-content: flex-start;
+      padding-inline: 0;
+    }
+
+    .header__icon--summary.header__icon--menu .header-drawer-icon {
+      margin-inline-start: 0;
+      margin-inline-end: auto;
     }
 
     header-actions {
@@ -1055,16 +1105,29 @@
     }
   }
 
-  /* Transparent header layout. Keep this in sync with snippets/section.liquid's first-section height compensation.
-     Header-dependent page rules use #header-group as the :has() subject and reach the page with `~`.
-     With body as the subject, every [open] or [aria-expanded] change in the header restyles the whole page. */
-  #header-group:has(> .header-section > #header-component[transparent])
-    ~ .content-for-layout
-    > .shopify-section:first-child {
+  /* ------------------------------------------------------------------
+     两行之间的间距(菜单行 = bottom 行)
+
+     背景:主题原本的间距来自 --header-padding,但它在"两行背景色相同 + 无分隔线"
+     时会主动折叠 —— 上面 .header--collapse-row-paddings 把 top 行的下内边距和
+     bottom 行的上内边距都置 0,于是菜单行紧贴上一行。本店正好命中这个条件
+     (background_color_top 与 background_color_bottom 相同、divider_width = 0)。
+
+     这里给 bottom 行的上沿固定一个间距。选择器写成 .header.header 是**故意**的
+     (双类提权,主题自己也用这一招):折叠规则的特异性是 (0,3,0),普通写法压不过它。
+
+     调参:改 --header-row-gap 即可(设为 0 就回到主题原来的紧贴效果)。
+     ------------------------------------------------------------------ */
+  .header.header .header__row--bottom .header__columns {
+    --padding-block-start: var(--header-row-gap, 16px);
+  }
+
+  /* Transparent header layout. Keep this in sync with snippets/section.liquid's first-section height compensation. */
+  body:has(#header-component[transparent]) .content-for-layout > .shopify-section:first-child {
     margin-top: calc(var(--header-group-height) * -1);
   }
 
-  #header-group:has(> .header-section > #header-component[transparent]) > .header-section {
+  body:has(#header-component[transparent]) #header-group > .header-section {
     z-index: var(--layer-menu-drawer);
   }
 
@@ -1072,7 +1135,7 @@
   the rest of the page content. Keep a class at the end of this selector: a `*` there
   gives the browser nothing to filter on, and it then recalculates the styles of every
   element below. */
-  #header-group:has(> .header-section > #header-component[transparent]) > .shopify-section:not(.header-section) {
+  body:has(#header-component[transparent]) #header-group > .shopify-section:not(.header-section) {
     z-index: calc(var(--layer-menu-drawer) - 1);
   }
 
@@ -1343,7 +1406,7 @@
     {
       "type": "link_list",
       "id": "customer_account_menu",
-      "label": "t:settings.customer_account_menu",
+      "label": "t:settings.menu",
       "default": "customer-account-main-menu"
     },
     {
@@ -1365,6 +1428,11 @@
           "value": "left",
           "label": "t:options.direction_start"
         },
+        
+        {
+                  "value": "center",
+                  "label": "t:options.direction_center"
+                },
         {
           "value": "right",
           "label": "t:options.direction_end"

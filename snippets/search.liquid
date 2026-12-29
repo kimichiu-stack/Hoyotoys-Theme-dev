@@ -24,7 +24,14 @@
         {{ 'content.search' | t }}
       </span>
 
-      <span class="svg-wrapper {% if display_style != 'icon' %}desktop:hidden{% endif %}">
+      {%- comment -%}
+        复刻 promlly.com(同为 Horizon)的搜索框:按钮被做成胶囊"搜索框",
+        里面放一段占位文字,悬停时文字收起、只留图标(见本文件 stylesheet 末尾的规则)。
+        mobile:hidden 是主题自带的移动端隐藏工具类 —— 移动端这个搜索框本来就不显示。
+      {%- endcomment -%}
+      <span class="placeholder-text mobile:hidden">Search for a product</span>
+
+      <span class="svg-wrapper input-style {% if display_style != 'icon' %}desktop:hidden{% endif %}">
         {{ 'icon-search.svg' | inline_asset_content }}
       </span>
     </button>
@@ -61,6 +68,24 @@
     }
   }
 
+  /* ------------------------------------------------------------------
+     胶囊搜索框取消负边距(2026-10-11)
+
+     主题给"纯图标"搜索按钮做了视觉补偿:左列时 margin-inline 负 1rem,
+     让没有边框的图标在视觉上与页面边界对齐。我们的搜索是带边框/底色的胶囊,
+     这个负边距就变成整块凸出页面左边界,所以对这种样式清零。
+     选择器特异性与上面两条完全一致(0,3,0 / 0,2,0),写在其后,靠顺序取胜。
+     ------------------------------------------------------------------ */
+  @media screen and (min-width: 750px) {
+    [data-menu-style='menu'] .header__column--left .search-action--hidden-on-drawer {
+      margin-inline: 0;
+    }
+
+    .header__column--right .search-action--hidden-on-drawer {
+      margin-inline: 0;
+    }
+  }
+
   .header__column--right .search-action {
     @media screen and (min-width: 750px) {
       margin-inline: calc(var(--gap-md) * -1) calc(var(--gap-xs) * -1);
@@ -74,6 +99,89 @@
 
     [data-menu-style='menu'] .header__column--left .search-action--text {
       margin-inline: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     搜索框胶囊(复刻 promlly.com,同为 Horizon)
+
+     做法:把 --hidden-on-drawer 那个搜索按钮本身变成一个圆角"搜索框":
+     浅底 + 1px 透明描边,里面左侧是图标、右侧是一段占位文字。
+     悬停时描边变深、占位文字收起(宽度/透明度/内边距一起过渡),只留图标 ——
+     `.input-style` 上的 flex-shrink:0 保证图标在这一过程中不被压缩。
+
+     移动端不显示这个搜索框(上面的既有规则已处理),占位文字额外用 mobile:hidden。
+     ------------------------------------------------------------------ */
+  .search-action--hidden-on-drawer {
+    flex: 1;
+    max-width: 25rem;
+    padding-right: 1rem;
+  }
+
+  .search-action--hidden-on-menu .placeholder-text {
+    display: none;
+  }
+
+  .search-action--hidden-on-drawer .svg-wrapper {
+    height: 2.5rem !important;
+  }
+
+  .search-action--hidden-on-drawer button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    background: #f7f8f9;
+    border-radius: 2rem;
+    width: 100%;
+    /* 默认状态就有边框:#d4d4d4(2026-10-10,原来是 1px solid transparent) */
+    border: 1px solid #d4d4d4;
+    /* border-color 与 box-shadow 一起过渡,悬停时两者叠出 2px 的效果 */
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .placeholder-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #666;
+    text-align: left;
+    font-weight: 100;
+    padding-left: 1.5rem;
+    transition: flex 0.4s ease, opacity 0.4s ease, padding 0.4s ease;
+  }
+
+  /* 悬停:与产品卡的悬停边框同款(2px #4f9fef,见 snippets/product-card-styles.liquid)。
+     产品卡那圈是 2px,而这里只有 1px 边框 —— 所以再叠一层 1px 的内阴影拼成 2px:
+     视觉与卡片完全一致,又不必改 border-width(改了会让按钮尺寸跳 1px、撑动布局)。 */
+  .search-action--hidden-on-drawer button:hover {
+    border-color: #4f9fef;
+    box-shadow: inset 0 0 0 1px #4f9fef;
+  }
+
+  .search-action--hidden-on-drawer button:hover .placeholder-text {
+    flex: 0 0 0;
+    opacity: 0;
+    padding: 0;
+  }
+
+  .input-style {
+    flex-shrink: 0;
+  }
+
+  /* 搜索居中(header__column--center)时给它一个合适宽度,避免被压扁。
+     与右侧列那条规则同一思路,只是宽度用 clamp 让它随屏宽自适应。 */
+  .header__column--center .search-action {
+    width: clamp(18rem, 34vw, 40rem);
+    max-width: 100%;
+  }
+
+  @media screen and (max-width: 989px) {
+    .header__column--center .search-action {
+      width: 100%;
     }
   }
 {% endstylesheet %}

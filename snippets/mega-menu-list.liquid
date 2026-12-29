@@ -46,16 +46,6 @@
     assign collection_list_links = parent_link.links | where: 'type', 'collections_link'
     if collection_links.size == 0 and catalog_links.size == 0 and collection_list_links.size == 0
       assign menu_content_type = 'text'
-    else
-      if parent_link.links.size <= 4
-        assign columns_per_item = 2
-      else
-        assign columns_per_item = 1
-      endif
-
-      capture collection_image_sizes
-        render 'util-mega-menu-img-sizes-attr', menu_content_type: 'collection_images', settings: settings, grid_columns: grid_columns_count, grid_columns_tablet: grid_columns_count_tablet, grid_columns_collection_images: grid_columns_count_collection_images, parent_links_size: parent_link.links.size, columns_per_item: columns_per_item
-      endcapture
     endif
   endif
 
@@ -81,27 +71,119 @@
     endif
   endif
 %}
+{% if menu_content_type == 'mega_panel' %}
+  {% liquid
+    assign panel_column_count = 0
+    assign panel_has_leaf_links = false
+    for panel_link in parent_link.links
+      if panel_link.links != blank
+        assign panel_column_count = panel_column_count | plus: 1
+      else
+        assign panel_has_leaf_links = true
+      endif
+    endfor
+    if panel_has_leaf_links
+      assign panel_column_count = panel_column_count | plus: 1
+    endif
+
+    assign panel_promo_count = 0
+    for panel_link in parent_link.links
+      if panel_promo_count < 2
+        if panel_link.url != parent_link.url
+          if panel_link.type == 'collection_link' or panel_link.type == 'catalog_link' or panel_link.type == 'collections_link'
+            assign panel_promo_count = panel_promo_count | plus: 1
+          endif
+        endif
+      endif
+    endfor
+
+    assign panel_promo_sizes = '(min-width: 990px) 300px, 45vw'
+    assign panel_parent_url = parent_link.url
+  %}
+  <div
+    class="mega-panel"
+    style="--menu-image-border-radius: {{ image_border_radius }}px; --mega-panel-columns: {{ panel_column_count }}; --mega-panel-promos: {{ panel_promo_count }};"
+  >
+    <div class="mega-panel__main">
+      <div class="mega-panel__columns">
+        {% for panel_link in parent_link.links %}
+          {% if panel_link.links != blank %}
+            <div class="mega-panel__column">
+              <a class="mega-panel__title" href="{{ panel_link.url }}">
+                <span class="mega-panel__title-text">{{ panel_link.title }}</span>
+              </a>
+              <ul class="mega-panel__list list-unstyled">
+                {% for sub_link in panel_link.links %}
+                  <li>
+                    <a class="mega-panel__link" href="{{ sub_link.url }}">{{ sub_link.title }}</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        {% if panel_has_leaf_links %}
+          <div class="mega-panel__column">
+            <span class="mega-panel__title">
+              <span class="mega-panel__title-text">{{ parent_link.title }}</span>
+            </span>
+            <ul class="mega-panel__list list-unstyled">
+              {% for panel_link in parent_link.links %}
+                {% if panel_link.links == blank %}
+                  <li>
+                    <a class="mega-panel__link" href="{{ panel_link.url }}">{{ panel_link.title }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if panel_parent_url != '#' and panel_parent_url != blank %}
+        <a class="mega-panel__all" href="{{ panel_parent_url }}">
+          <span>{{ 'actions.shop_all' | t: title: parent_link.title }}</span>
+          {% render 'icon', icon: 'arrow' %}
+        </a>
+      {% endif %}
+    </div>
+
+    {% if panel_promo_count > 0 %}
+      <div class="mega-panel__promos">
+        {% assign panel_promo_index = 0 %}
+        {% for panel_link in parent_link.links %}
+          {% assign panel_is_promo = false %}
+          {% if panel_promo_index < 2 and panel_link.url != parent_link.url %}
+            {% if panel_link.type == 'collection_link' or panel_link.type == 'catalog_link' or panel_link.type == 'collections_link' %}
+              {% assign panel_is_promo = true %}
+            {% endif %}
+          {% endif %}
+          {% if panel_is_promo %}
+            {% assign panel_promo_index = panel_promo_index | plus: 1 %}
+            <a class="mega-panel__promo" href="{{ panel_link.url }}">
+              {% render 'link-featured-image', link: panel_link, class: 'mega-panel__promo-image', sizes: panel_promo_sizes %}
+              <span class="mega-panel__promo-body">
+                <span class="mega-panel__promo-title">{{ panel_link.title }}</span>
+                <span class="mega-panel__promo-cta">
+                  {{ 'actions.shop' | t }}
+                  {% render 'icon', icon: 'arrow' %}
+                </span>
+              </span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% else %}
 <ul
   data-menu-list-id="{{ id }}"
-  class="mega-menu__list{% if menu_content_type == 'text' %} mega-menu__list--text{% endif %} list-unstyled"
+  class="mega-menu__list list-unstyled"
   style="--menu-image-border-radius: {{ image_border_radius }}px;"
 >
   {% for link in parent_link.links %}
     {% liquid
-      # In collection image mode, links without an image stack in one shared column, and each link with an image gets a column of its own
-      assign link_image = ''
-      if menu_content_type == 'collection_images'
-        capture link_image
-          render 'link-featured-image', link: link, class: 'mega-menu__link-image', sizes: collection_image_sizes
-        endcapture
-        assign link_image = link_image | strip
-
-        if open_column_span and link_image != blank
-          echo '</li>'
-          assign open_column_span = false
-        endif
-      endif
-
       # Decide whether to open a column span, and how many columns of the grid to span
       if forloop.first or open_column_span == false
         assign open_column_span = true
@@ -135,23 +217,42 @@
         href="{{ link.url }}"
         class="mega-menu__link {% if link.links != blank %}mega-menu__link--parent{% endif %}"
       >
-        {{ link_image }}
+        {% if menu_content_type == 'collection_images' %}
+          {%- capture collection_image_sizes -%}
+            {%- if parent_link.links.size <= 4 -%}
+              {%- assign columns_per_item = 2 -%}
+            {%- else -%}
+              {%- assign columns_per_item = 1 -%}
+            {%- endif -%}
+            {%- render 'util-mega-menu-img-sizes-attr',
+              menu_content_type: 'collection_images',
+              settings: settings,
+              grid_columns: grid_columns_count,
+              grid_columns_tablet: grid_columns_count_tablet,
+              grid_columns_collection_images: grid_columns_count_collection_images,
+              parent_links_size: parent_link.links.size,
+              columns_per_item: columns_per_item
+            -%}
+          {%- endcapture -%}
+
+          {% render 'link-featured-image', link: link, class: 'mega-menu__link-image', sizes: collection_image_sizes %}
+        {% endif %}
         <span class="wrap-text">
           {{- link.title -}}
         </span>
       </a>
       {% if link.links != blank %}
         <ul
-          class="list-unstyled{% if should_break_columns %} mega-menu__nested-list{% endif %}"
+          class="list-unstyled"
           {% if should_break_columns %}
-            style="--menu-nested-columns: {{ column_span }};"
+            style="column-count: {{ column_span }};"
           {% endif %}
         >
           {% for childLink in link.links %}
             {% assign break_after_modulo = forloop.index | modulo: links_before_wrap %}
             <li
               {% if break_after_modulo == 0 and should_break_columns %}
-                class="mega-menu__nested-break"
+                style="break-after: column;"
               {% endif %}
             >
               <a
@@ -173,9 +274,7 @@
       if forloop.last
         assign open_column_span = false
       elsif menu_content_type == 'collection_images'
-        if link_image != blank
-          assign open_column_span = false
-        endif
+        assign open_column_span = false
       elsif next_linklist.links != blank
         assign open_column_span = false
       elsif link.links != blank and next_linklist.links == blank
@@ -351,3 +450,4 @@
       </ul>
     </span>
 {% endcase %}
+{% endif %}

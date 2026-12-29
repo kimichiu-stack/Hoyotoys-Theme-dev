@@ -1317,6 +1317,831 @@ summary:hover {
     font-size var(--animation-speed) ease;
 }
 
+/* ------------------------------------------------------------------
+   富文本区块(.rte)的宽度
+
+   编辑器里正文区块用 fit-content(区块宽度由内容反推),块又是被
+   <div class="shopify-block"> 包着的。只要链路上任何一层是"内容撑开的宽度",
+   里面的嵌入视频(width:100%)就无法解析百分比,浏览器会把 iframe 当成默认
+   300×150(再按 16:9 = 300×169),播放器就只有一小块。
+
+   这里把包着的两层都锁成 100% 栏宽;用 !important 是因为主题对文本区块
+   按 block id 生成了内联样式,靠特异性去压不保险(之前就是这么失效的)。
+   长文下 100% 与 fit-content 的渲染结果一致(都会被可用宽度夹住)。
+   ------------------------------------------------------------------ */
+.shopify-block:has(> .text-block.rte),
+.text-block.rte {
+  width: 100% !important;
+  /* 视频固定 1080px,可能比正文栏宽;这里锁住区块本身不超出栏宽,
+     让文字仍按栏宽换行,视频若有超出就自然溢出到右侧。 */
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------------
+   文章正文(RTE)增强:表格 / 引用提示框 / 折叠面板 / 按钮
+
+   目的:编辑器本身很朴素,但大部分"好看"的东西不该让店主写代码。
+   这里把样式做进主题,编辑器里正常操作即可:
+     · 插入表格        → 自动变成:浅色表头、斑马纹、圆角、无粗边框
+     · 用"引用"blockquote → 自动变成左侧蓝条的提示框
+     · 插入 <details>  → 折叠面板(FAQ),自带 +/− 提示
+   需要一点点 HTML 的(可选,复制粘贴即可):
+     · 按钮    <a class="button" href="/collections/all">Shop now</a>
+               <a class="button-secondary" href="…">Learn more</a>
+     · 彩色提示框 <div class="callout callout--warning">…</div>
+               (callout / --info / --warning / --success)
+
+   选择器统一用 .text-block.rte 起头:主题自己的 .rte 规则在编译文件里,(0,1,1)
+   特异性相同但加载更晚,不加一层会压不住。
+   ------------------------------------------------------------------ */
+.text-block.rte table {
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  margin-block: 1.5em;
+  font-size: 0.95em;
+}
+
+.text-block.rte :is(th, td) {
+  padding: 10px 14px;
+  border-bottom: 1px solid #ececec;
+  vertical-align: top;
+  text-align: left;
+}
+
+.text-block.rte thead th {
+  background: rgb(var(--color-foreground-rgb) / 0.045);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.text-block.rte tbody tr:nth-child(even) {
+  background: rgb(var(--color-foreground-rgb) / 0.02);
+}
+
+.text-block.rte tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.text-block.rte blockquote {
+  margin-block: 1.6em;
+  margin-inline: 0;
+  padding: 14px 18px;
+  background: rgb(var(--color-foreground-rgb) / 0.03);
+  border: 0;
+  border-inline-start: 3px solid var(--color-primary-button-background, #56b0f2);
+  border-radius: 8px;
+  font-style: normal;
+  font-weight: inherit;
+}
+
+.text-block.rte blockquote > :first-child {
+  margin-block-start: 0;
+}
+
+.text-block.rte blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+.text-block.rte hr {
+  border: 0;
+  border-top: 1px solid #ececec;
+  margin-block: 2em;
+}
+
+/* 代码片段:编辑器里用"代码块"插入时,给个浅底卡片 */
+.text-block.rte pre {
+  margin-block: 1.4em;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: rgb(var(--color-foreground-rgb) / 0.04);
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+
+.text-block.rte :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: rgb(var(--color-foreground-rgb) / 0.06);
+  font-size: 0.9em;
+}
+
+/* 代码块的头部条 + 复制按钮(由 assets/blog-post-enhance.js 注入):
+   按钮放在 <pre> 外面 —— 代码块长行会横向滚动,按钮必须定住不动,
+   而且复制出去的文字里不能混进界面元素。 */
+.text-block.rte .rte-code {
+  margin-block: 1.4em;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgb(var(--color-foreground-rgb) / 0.04);
+}
+
+.text-block.rte .rte-code > pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.text-block.rte .rte-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px 5px 14px;
+  border-block-end: 1px solid #ececec;
+  background: rgb(var(--color-foreground-rgb) / 0.03);
+}
+
+.text-block.rte .rte-code__label {
+  font-family: var(--font-paragraph--family, inherit);
+  font-size: 0.7em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.45;
+}
+
+.text-block.rte .rte-copy {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: 1px solid rgb(var(--color-foreground-rgb) / 0.16);
+  border-radius: 6px;
+  /* 在 <pre> 里会继承等宽字体,这里改回正文字体 */
+  font-family: var(--font-paragraph--family, inherit);
+  font-size: 0.72em;
+  line-height: 1.7;
+  color: var(--color-foreground);
+  background: var(--color-background, #fff);
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.text-block.rte .rte-copy:hover {
+  opacity: 1;
+  background: rgb(var(--color-foreground-rgb) / 0.06);
+}
+
+.text-block.rte .rte-copy.is-copied {
+  opacity: 1;
+  border-color: #56b0f2;
+  color: #0a58ca;
+}
+
+/* ------------------------------------------------------------------
+   抽屉里的包邮进度条(由 snippets/cart-goal-bar.liquid 渲染,
+   设置项在「主题设置 → Cart drawer」)。只有这个 snippet 输出时才有 DOM。
+   ------------------------------------------------------------------ */
+.cart-goal {
+  padding: 15px 40px 15px;
+  border-block-end: 1px solid rgb(var(--color-foreground-rgb) / 0.08);
+}
+
+/* 结账按钮(抽屉与购物车页面共用) */
+.cart__ctas .cart__checkout-button {
+  font-size: 18px;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+/* 抽屉商品列表上下留白(店主指定 20px) */
+.cart-drawer__items {
+  padding-block: 20px;
+}
+
+/* 小计行标签(店主指定) */
+.cart-totals__total-label {
+  font-size: 15px;
+  font-weight: 501 !important;
+}
+
+/* 购物车商品标题(店主指定 14px)
+   base.css 在页面上最先加载,主题的 compiled_assets/styles.css 排在后面,
+   同优先级时后者胜 —— 所以这里用 !important 保证压得住。 */
+.cart-items__title {
+  font-size: 14px !important;
+}
+
+/* 抽屉商品行(店主指定,加 !important 压过主题自己的表格规则) */
+.cart-drawer__items .cart-items__table-row {
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid rgb(165 165 165 / 10%) !important;
+  margin-bottom: 10px !important;
+}
+
+/* 抽屉里的数量选择器 + 删除按钮:靠右对齐(回到上一版,取消 grid 换位) */
+.cart-drawer__items .cart-items__quantity,
+.cart-drawer__items .cart-items__quantity-controls {
+  width: auto;
+  justify-content: flex-end;
+}
+
+.cart-goal__text {
+  margin: 0 0 12px;
+  font-size: 0.85em;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.cart-goal__amount {
+  font-weight: 700;
+}
+
+.cart-goal__free {
+  color: #56b0f2;
+  font-weight: 700;
+}
+
+.cart-goal__track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--color-foreground-rgb) / 0.12);
+}
+
+.cart-goal__fill {
+  position: relative;
+  display: block;
+  width: var(--cart-goal-progress, 0%);
+  min-width: 6px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-foreground, #000);
+  transition: width 0.3s ease;
+}
+
+.cart-goal--reached .cart-goal__fill {
+  background: #56b0f2;
+}
+
+.cart-goal__icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: -12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--color-foreground);
+  background: var(--color-background, #fff);
+  box-shadow: 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.12);
+  transform: translateY(-50%);
+}
+
+.cart-goal__truck {
+  width: 14px;
+  height: 14px;
+}
+
+/* ------------------------------------------------------------------
+   抽屉里的 Shipping Protection 行
+   (由 snippets/cart-protection.liquid 渲染,商品在主题设置里选)
+   ------------------------------------------------------------------ */
+.cart-protection {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 14px;
+  cursor: pointer;
+}
+
+.cart-protection__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 商品缩略图(取保护商品自己的主图) */
+.cart-protection__media {
+  flex: 0 0 auto;
+  width: 44px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgb(var(--color-foreground-rgb) / 0.04);
+}
+
+.cart-protection__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cart-protection__body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+.cart-protection__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.cart-protection__price {
+  margin-inline-start: auto;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.cart-protection__note {
+  font-size: 0.8em;
+  line-height: 1.4;
+  opacity: 0.6;
+}
+
+.cart-protection__switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 20px;
+  margin-block-start: 2px;
+  border-radius: 999px;
+  background: rgb(var(--color-foreground-rgb) / 0.18);
+  transition: background-color 0.2s ease;
+}
+
+.cart-protection__switch::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: translate 0.2s ease;
+}
+
+.cart-protection__input:checked ~ .cart-protection__switch {
+  background: #56b0f2;
+}
+
+.cart-protection__input:checked ~ .cart-protection__switch::after {
+  translate: 14px 0;
+}
+
+.cart-protection__input:focus-visible ~ .cart-protection__switch {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+}
+
+/* 抽屉结算区字号(店主指定):折叠标题/标签 14px,价格加粗 16px */
+#cart-drawer .cart-drawer__summary :is(
+  summary,
+  .cart-note__label,
+  .cart-discount__label,
+  .cart-totals__original-label
+) {
+  font-size: 14px;
+}
+
+#cart-drawer .cart-drawer__summary :is(.money, bdi, .cart-totals__value, [data-cart-subtotal]) {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------
+   Judge.me 评价轮播(首页那个 Reviews 模块)外观,参考 lollipopins 的样式:
+   白色圆角卡片 + 圆形头像 + 金色星级 + 绿色 Verified Purchase 徽章 + 圆形箭头。
+   数据与结构归 Judge.me 管,这里只改外观(用的是 Judge.me 的标准类名 jdgm-*)。
+   ------------------------------------------------------------------ */
+.jdgm-carousel-item__review,
+.jdgm-rev {
+  border-radius: 12px;
+}
+
+/* 头像做成圆形彩色块 */
+.jdgm-rev__icon {
+  border-radius: 50% !important;
+  overflow: hidden;
+}
+
+/* 星级换成金色 */
+.jdgm-rev__rating,
+.jdgm-star,
+.jdgm-rev__rating .jdgm-star {
+  color: #f5b301 !important;
+}
+
+/* Verified Purchase 徽章做成浅绿底 */
+.jdgm-rev__buyer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #e8f5e9 !important;
+  color: #2e7d32 !important;
+  font-size: 0.8em;
+}
+
+/* 左右箭头:圆形、无边框、带阴影 */
+.jdgm-carousel__arrows .jdgm-carousel__arrow,
+.jdgm-carousel__left-arrow,
+.jdgm-carousel__right-arrow {
+  border-radius: 50% !important;
+  background: #fff !important;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+}
+
+/* 卡片:白底、圆角、轻微阴影 */
+.jdgm-carousel-item__review {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+}
+
+/* 手册排版:用 <div class="demo"> 把「实际效果」圈成一块浅底面板,
+   和上面的代码块区分开,并自动加一行小标题。只在包了这个 div 时生效。 */
+.text-block.rte .demo {
+  margin-block: 1.4em;
+  padding: 22px;
+  border-radius: 12px;
+  background: rgb(var(--color-foreground-rgb) / 0.03);
+}
+
+.text-block.rte .demo::before {
+  content: 'Live example';
+  display: block;
+  margin-block-end: 14px;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0.45;
+}
+
+/* 面板首尾的元素不要再顶出多余留白 */
+.text-block.rte .demo > :first-child {
+  margin-block-start: 0;
+}
+
+.text-block.rte .demo > :last-child {
+  margin-block-end: 0;
+}
+
+.text-block.rte details {
+  /* 宽度锁满栏宽。details 处在 flex 列里时会被压成内容宽,
+     导致每行长短不一(长问题行宽、短问题行窄)。 */
+  width: 100%;
+  margin-block: 0.7em;
+  padding-inline: 18px;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+}
+
+.text-block.rte details > summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.text-block.rte details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.text-block.rte details > summary::after {
+  content: '+';
+  flex: 0 0 auto;
+  font-size: 1.25em;
+  font-weight: 400;
+  line-height: 1;
+  color: rgb(var(--color-foreground-rgb) / var(--opacity-60, 0.6));
+}
+
+.text-block.rte details[open] > summary::after {
+  content: '−';
+}
+
+.text-block.rte details > :last-child {
+  margin-block-end: 16px;
+}
+
+/* ------------------------------------------------------------------
+   正文小装饰(在富文本里用「显示 HTML」插入,颜色为主题蓝 #56b0f2):
+     · .bar-title   —— 标题左侧一条竖线,例如 <h2 class="bar-title">Teams</h2>
+     · .square-item —— 文字前一个小方块,例如 <p class="square-item">…</p>
+       也支持整列:<ul class="square-list"><li>…</li></ul>
+   ------------------------------------------------------------------ */
+.rte .bar-title {
+  border-inline-start: 4px solid #56b0f2;
+  padding-inline-start: 12px;
+}
+
+.rte .square-item,
+.rte ul.square-list > li {
+  position: relative;
+  padding-inline-start: 18px;
+}
+
+.rte ul.square-list {
+  list-style: none;
+  margin-inline: 0;
+  padding-inline-start: 0;
+}
+
+.rte .square-item::before,
+.rte ul.square-list > li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  /* 方块中心大致落在首行文字的中线上 */
+  inset-block-start: 0.52em;
+  width: 8px;
+  height: 8px;
+  background: #56b0f2;
+}
+
+/* ------------------------------------------------------------------
+   正文里的图片:
+     · figure / figcaption —— 图注(小号、淡色、居中,编辑器里给图片填说明即可)
+     · .image-grid         —— 图片并排(默认 2 列,加 .image-grid--3 变 3 列)
+       用法:<div class="image-grid"><img src="…" alt="…"><img src="…" alt="…"></div>
+       格子里也可以放 <figure>+<figcaption>;点击图片仍然走正文灯箱。
+   ------------------------------------------------------------------ */
+.text-block.rte figure {
+  margin: 1.5em 0;
+}
+
+.text-block.rte figcaption {
+  margin-block-start: 8px;
+  font-size: 0.85em;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.text-block.rte .image-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 1.5em;
+}
+
+.text-block.rte .image-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.text-block.rte .image-grid > figure {
+  margin: 0;
+}
+
+.text-block.rte .image-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media screen and (max-width: 749px) {
+  /* 三列在手机上挤,收成两列 */
+  .text-block.rte .image-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------
+   正文内嵌商品卡:在富文本里写
+     <div class="article-product" data-handle="商品 handle"></div>
+   由 assets/blog-post-enhance.js 拉取主题原生商品卡填进来(和站内商品卡一致)。
+   ------------------------------------------------------------------ */
+.text-block.rte .article-product {
+  max-width: 280px;
+  margin: 1.75em auto;
+}
+
+/* 商品卡是主题组件,里面的链接/按钮保持主题原样 */
+.text-block.rte .article-product a,
+.text-block.rte .article-product a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 按钮:借用主题按钮样式,只去掉链接默认的下划线 */
+.text-block.rte :is(a.button, a.button-secondary, a.button-custom) {
+  text-decoration: none;
+  margin-block: 0.35em;
+}
+
+/* 正文里的文字链接:网站惯用的蓝色,悬停加深。
+   主题默认是 a { color: currentcolor } —— 链接和正文一样是黑的;这里只改文章页
+   正文(富文本)里的文字链接,按钮、导航等其它链接不受影响。
+   选择器带 .rte 是为了压过主题那条 .rte … a:hover 的悬停色;
+   :not(.article-product *) 让正文里内嵌的商品卡保持主题原样。 */
+.template-article .text-block.rte a:where(:not(.button, .button-secondary, .button-custom)):not(.article-product *) {
+  color: #0a58ca;
+  text-decoration-color: currentcolor;
+
+  &:hover {
+    color: #084298;
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* 文章正文里的按钮悬停:白字 + 黑底(和站内其它按钮的悬停表现一致)。
+   主题会按悬停底色的对比度自动算文字色,base.css 后面又有一段全站自定义的
+   悬停规则,两者在正文里叠加时文字会跟底色撞在一起看不见,所以这里给正文按钮
+   写死一个组合。只在文章页生效(theme.liquid 给文章页 <body> 加了
+   template-article),站内其它按钮不受影响。 */
+.template-article .text-block :is(a.button, a.button-secondary):not(.article-product *):hover {
+  --button-color: #ffffff !important;
+  --button-background-color: #000000 !important;
+  --button-border-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+.rte .callout {
+  display: block;
+  margin-block: 1.5em;
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--color-foreground-rgb) / 0.1);
+  background: rgb(var(--color-foreground-rgb) / 0.03);
+}
+
+.rte .callout > :first-child {
+  margin-block-start: 0;
+}
+
+.rte .callout > :last-child {
+  margin-block-end: 0;
+}
+
+.rte .callout--info {
+  border-color: rgb(86 176 242 / 0.45);
+  background: rgb(86 176 242 / 0.1);
+}
+
+.rte .callout--warning {
+  border-color: rgb(187 84 0 / 0.45);
+  background: rgb(255 250 238 / 1);
+}
+
+.rte .callout--success {
+  border-color: rgb(0 121 107 / 0.4);
+  background: rgb(232 245 233 / 1);
+}
+
+/* ------------------------------------------------------------------
+   文章阅读增强(由 assets/blog-post-enhance.js 生成 DOM,这里只管样式,
+   只在文章页加载):
+     · 目录 .rte-toc            —— 从 h2/h3 自动生成,高亮当前阅读位置
+     · 阅读时长 .rte-reading-time —— 追加到"日期/作者"那一行后面
+     · 进度条 .rte-progress      —— 固定在视口顶部(样式内联在 JS 里,见下)
+     · 灯箱 .rte-lightbox        —— 点击正文图片放大
+     · .rte-table-scroll        —— 表格在窄屏横向滚动,不再挤压
+   ------------------------------------------------------------------ */
+.rte-toc {
+  margin-block: 0 1.9em;
+  padding: 16px 18px;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  background: rgb(var(--color-foreground-rgb) / 0.02);
+}
+
+.rte-toc__title {
+  margin: 0 0 8px;
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.rte-toc__list {
+  margin: 0;
+  padding-inline-start: 1.3em;
+}
+
+.rte-toc__item {
+  margin-block: 5px;
+}
+
+.rte-toc__item--h3 {
+  margin-inline-start: 1.1em;
+  font-size: 0.94em;
+}
+
+.text-block.rte .rte-toc a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.text-block.rte .rte-toc a:hover,
+.text-block.rte .rte-toc a.is-active {
+  text-decoration: underline;
+}
+
+.text-block.rte .rte-toc a.is-active {
+  font-weight: 600;
+}
+
+.rte-reading-time::before {
+  content: '·';
+  margin-inline: 6px;
+}
+
+/* 日期/作者那一行被商家关掉时,阅读时长单独成行显示 */
+.rte-reading-time--block {
+  display: block;
+  margin-block: 0 var(--margin-sm, 8px);
+  font-size: var(--font-size--sm, 0.875rem);
+  opacity: 0.7;
+}
+
+.rte-reading-time--block::before {
+  content: none;
+}
+
+/*
+ * 进度条 .rte-progress 的样式不写在这里:它由 assets/blog-post-enhance.js
+ * 以内联样式创建,这样任何一份 CSS(包括浏览器缓存的旧版)都不可能把它藏起来。
+ */
+
+.text-block.rte img.rte-zoomable {
+  cursor: zoom-in;
+}
+
+.rte-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4vmin;
+  background: rgb(0 0 0 / 0.85);
+  cursor: zoom-out;
+}
+
+.rte-lightbox.is-open {
+  display: flex;
+}
+
+.rte-lightbox__image {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 4px;
+}
+
+.rte-lightbox__close {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-end: 20px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.15);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rte-lightbox__close:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+
+.rte-table-scroll {
+  margin-block: 1.5em;
+  overflow-x: auto;
+  border-radius: 10px;
+}
+
+.text-block.rte .rte-table-scroll > table {
+  margin-block: 0;
+  min-width: 100%;
+}
+
+@media screen and (max-width: 749px) {
+  .text-block.rte .rte-table-scroll > table {
+    font-size: 0.9em;
+  }
+
+  .text-block.rte .rte-table-scroll :is(th, td) {
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+}
+
 /* RTE styles */
 .rte,
 .shopify-policy__title {
@@ -1351,6 +2176,46 @@ summary:hover {
 
   .rte-table-wrapper {
     overflow-x: auto;
+  }
+
+  /* ------------------------------------------------------------------
+     正文里的嵌入内容(YouTube / Vimeo 等)
+
+     富文本编辑器插入视频时写的是固定像素尺寸,例如
+     <iframe width="1388" height="622" src="https://www.youtube.com/embed/...">,
+     1388px 比博客文章栏宽一倍,会直接撑破内容框(主题本身没有对 .rte iframe
+     做任何宽度约束)。
+
+     这里统一按容器宽度等比缩放:视频源按 16:9 显示,其他嵌入(地图、表单等)
+     只限制最大宽度,保留它们自己的长宽比。
+
+     注意:下面这条 width:100% 需要一个"确定的父宽度"才能算出来。正文区块在
+     编辑器里被设为 width: fit-content 时父宽度由内容反推,百分比无法解析,
+     浏览器会退回 iframe 固有高度 150px → 播放器只有 ~267px 宽。所以再加一条:
+     只当正文里真的嵌了视频时,才让该区块铺满栏宽(纯文字区块仍按 fit-content
+     收缩,编辑器设置照常生效)。
+     ------------------------------------------------------------------ */
+  :is(iframe, video, embed, object) {
+    max-width: 100%;
+  }
+
+  /* `&` 不能省:这条规则嵌套在 :is(.rte, .shopify-policy__title) 里面,
+     不加 & 会被编译成"后代选择器"(.rte 里面的 .rte),永远匹配不到,
+     视频就还是小尺寸。 */
+  &:has(iframe) {
+    width: 100%;
+  }
+
+  iframe[src*='youtube.com'],
+  iframe[src*='youtu.be'],
+  iframe[src*='vimeo.com'] {
+    /* 固定 1080px(按店主要求)。固定像素不依赖父容器宽度,所以一定能生效;
+       再用视口宽度兜一层上限,免得窄屏被撑爆。 */
+    width: 1080px;
+    max-width: calc(100vw - 40px);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
   }
 
   table {
@@ -1894,4 +2759,460 @@ main > .shopify-section:first-child .section:not(.disable-section-top-offset) {
   .sticky-content {
     margin-top: calc(var(--header-height) * var(--transparent-header-offset-boolean) * -1);
   }
+}
+/* 打折状态：如果包含两个价格组（意味着有划线原价），则将第一个现价变为红色 */
+.compare-at-price {
+    color: #969696ff!important;
+    color: rgb(129 129 129 / 80%)!important;
+    text-decoration-color: #969696ff!important;
+    font-size:16px;
+}
+/* 详情页图 */
+@media screen and (min-width: 750px) {
+    .product-information__grid:not(.product-information--media-none).product-information--media-left .product-information__media {
+        padding-right: 0;
+        padding-left: 0;
+    }
+}
+.product-information__media {
+    order: 0;
+    width: 0;
+    min-width: 100%;
+}
+@media screen and (min-width: 750px) {
+    .product-information__media {
+        /* 桌面端:图像列上边距 = 1.25vw(2026-10-09,原为 50px) */
+        padding-top: 1.25vw;
+        position: sticky;
+        top: 0;
+        top: calc(var(--header-height) - 10px);
+        align-self: start;
+    }
+    /* 桌面端:产品信息列的上边距也统一为 1.25vw。
+       信息列本身没有 padding(它跟随 section 的 --padding-block-start: 0),
+       所以这里补上;用 .product-information 限定,只作用于详情页,
+       不会影响快速加购弹窗里同名的 .product-details(弹窗内容不在这个 section 里)。 */
+    .product-information .product-details {
+        padding-block-start: 1.25vw;
+    }
+}
+/* Tab padding */
+.accordion .details__header {
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+/* ATC BUTTON */
+.add-to-cart-button {
+    font-size: 16px;
+    font-weight: bold;
+}
+.button:hover, button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    --button-color: rgb(255 255 255);
+    --button-background-color: #000000;
+    --button-border-color: #000000;
+}
+button.shopify-payment-button__button--unbranded {
+    background: #5433eb;
+    font-size: 16px;
+    font-weight: bold;
+}
+/* 产品页比例 */
+@media screen and (min-width: 1200px) {
+    .product-information__grid:not(.product-information__grid--half,.product-information--media-none).product-information--media-left {
+        grid-template-columns: 6fr 4fr!important;
+    }
+}
+/* 产品卡quick add */
+.quick-add__button.add-to-cart-button {
+    border-radius: 5px;
+}
+/* 预购倒计时颜色 —— 模块里的元素是 id="hoyo-countdown-timer"(不是 class),
+   用 id 选择器才能压过模块内联样式里的 .hoyo-pdp__notice-text strong */
+#hoyo-countdown-timer {
+    color: #a52a2a;
+}
+/* 产品详情页缩略图 */
+.slideshow-controls__thumbnails .slideshow-control:is([aria-selected=true]) {
+    outline: solid #64b5f6 2px!important;
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px #22a7e933, 0 5px 14px #11111114;
+}
+/* 商品卡的定位上下文:主题的折扣/售罄标签(.product-badges)是绝对定位的,依赖它 */
+product-card,
+.product-card__content {
+  position: relative;
+}
+
+/* ------------------------------------------------------------------
+   产品卡标签(NEW / Preorder)
+
+   NEW 叠在商品图**左上角**;Preorder 叠在商品图**左下角**
+   (2026-10-09 调整:Preorder 由左上角移到左下角,其余标签位置不动)。
+
+   定位不在这里算:两个标签都带主题自己的 .product-badges 类,只是修饰类不同
+   (--top-left / --bottom-left),inset 直接来自
+   snippets/product-badges-styles.liquid 里那套公式
+   (--badge-inset = max(--padding-xs, (--border-radius + --padding-xs) * (1 - cos(45deg)))),
+   所以内缩量与主题原生标签天然一致,不用手抄数值。
+
+   锚点由渲染位置决定(见 blocks/_product-card-gallery.liquid):
+     · NEW 徽标渲染在画廊外 → 锚 .product-card__content → 左上角;
+     · Preorder 徽标渲染在画廊内部 → 锚 .card-gallery(它自带 position: relative)
+       → 左下角贴着商品图,而不是卡片内容区的底部。
+
+   尺寸与圆角复用主题标签的 token,颜色按标签语义区分(见下面 .badge--new / .badge--preorder)。
+   ------------------------------------------------------------------ */
+.product-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2xs);
+  margin: 0;
+  /* 标签压在商品图上,不能挡住卡片链接的点击 */
+  pointer-events: none;
+}
+
+/* 层级必须最高:商品图 1 / 2(交叉淡入),悬停蓝框 3(见 product-card-styles.liquid)。
+   双类选择器用来压过主题 .product-badges 自带的 z-index: var(--layer-flat)。 */
+.product-card__badges.product-badges {
+  z-index: 4;
+}
+
+.badge--preorder,
+.badge--new {
+  display: inline-block;
+  width: max-content;
+  margin: 0;
+  /* 上下内边距:主题 token 是 1px(手机)/4px(桌面),这里固定为 2px */
+  padding-block: 2px;
+  /* 左右内边距:与折扣 / 售罄标签统一为 4px */
+  padding-inline: 4px;
+  border-radius: var(--badge-border-radius, 2px);
+  font-size: var(--font-size--xs);
+  font-weight: 600;
+  text-transform: none;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.badge--preorder {
+  background-color: #fffaee;
+  color: #bb5400;
+  border: 1px solid #bb5400;
+}
+
+.badge--new {
+  background-color: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #1565c0;
+}
+/* ------------------------------------------------------------------
+   折扣 / 售罄标签(主题原生 .product-badges)
+   尺寸对齐上面的 NEW / Preorder 标签,使同一行的三种标签完全一致。
+   颜色不在这里定义,仍由主题的 badge-sale / badge-sold-out 配色方案控制。
+   ------------------------------------------------------------------ */
+.product-badges__badge.product-badges__badge--rectangle {
+  padding-block: 2px;
+  padding-inline: 4px;
+  border-radius: var(--badge-border-radius, 2px);
+  font-size: var(--font-size--xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* 标题后行内 Preorder 标签(商品详情页用) */
+.badge--preorder-inline {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+  background-color: #fffaee;
+  color: #bb5400;
+  border: 1px solid #bb5400;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  border-radius: 2px;
+  line-height: 1.2;
+}
+/* ------------------------------------------------------------------
+   Store customisation — mega menu series images keep their natural aspect ratio.
+
+   The theme sets `aspect-ratio: 16 / 9` on .mega-menu__link-image from
+   blocks/_header-menu.liquid, which compiles into compiled_assets/styles.css.
+   That file is loaded AFTER base.css and neither uses @layer, so a bare
+   `.mega-menu__link-image` rule here would lose on source order at equal
+   specificity (0,1,0). Qualifying the selector with the parent link raises it to
+   (0,2,0) so the override holds regardless of file order.
+   ------------------------------------------------------------------ */
+.mega-menu__link .mega-menu__link-image {
+  aspect-ratio: auto;
+}
+
+
+/* ------------------------------------------------------------------
+   滚动入场动画 —— 移植自 Shopify Dawn 的 scroll-trigger 机制
+
+   参数与 Shopify Dawn 的 fade-up 机制一致(Dawn 的这段与本文件逐字相同):
+     .scroll-trigger.animate--slide-in → 初始态 opacity .01 + 下移 32px
+     assets/scroll-reveal.js 在元素进入视口时摘掉 .scroll-trigger--offscreen,动画开始
+     data-cascade 的元素由 JS 写入 --animation-order,每张卡错峰 75ms
+
+   为什么换掉之前那版 animation-timeline: view():
+     view() 是滚动驱动动画,进度跟滚动条绑死 —— 滚得慢它几乎不动、滚得快就一闪而过。
+     这套是时间驱动的关键帧动画(固定 600ms + ease-out),节奏由动画自己
+     掌握,再叠加 75ms 递进错峰,这才是"顺滑、有层次"的观感来源。
+
+   与 Dawn 的两处差异(都是有意为之):
+     1. 用独立的 translate 属性而不是 transform —— 主题卡片的悬停效果用的是
+        transform,而动画 fill 状态下会把它盖住;
+     2. 时长/曲线/位移/错峰抽成 :root 变量,方便调参。
+
+   没有 JS 时:元素不会被加上 .scroll-trigger,内容原样可见,不会白屏。
+   系统开启"减弱动态效果"时:整段规则不生效。
+   ------------------------------------------------------------------ */
+:root {
+  --scroll-reveal-duration: 600ms;
+  --scroll-reveal-ease: cubic-bezier(0, 0, 0.3, 1);
+  --scroll-reveal-distance: 2rem;
+  /* Dawn 官方是 calc(var(--animation-order) * 75ms)(assets/base.css:3332),
+     这里对齐 75ms —— 之前用 100ms,整排卡片的瀑布感会比 Dawn 慢一档。 */
+  --scroll-reveal-stagger: 75ms;
+}
+
+@keyframes scroll-reveal-slide-in {
+  from {
+    opacity: 0.01;
+    translate: 0 var(--scroll-reveal-distance);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-trigger.animate--slide-in {
+    opacity: 0.01;
+    translate: 0 var(--scroll-reveal-distance);
+  }
+
+  .scroll-trigger:not(.scroll-trigger--offscreen).animate--slide-in {
+    animation: scroll-reveal-slide-in var(--scroll-reveal-duration) var(--scroll-reveal-ease) forwards;
+    animation-delay: calc(var(--animation-order, 0) * var(--scroll-reveal-stagger));
+  }
+
+  /* 已被取消动画的元素立即回到正常态 */
+  .scroll-trigger:not(.scroll-trigger--offscreen).scroll-trigger--cancel {
+    opacity: 1;
+    animation: none;
+    translate: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   (已移除)content-visibility: auto 的"跳过屏幕外渲染"
+
+   曾经给 .product-grid__item / .resource-list__item / .blog-post-item /
+   .featured-blog-posts-card 加过 content-visibility: auto,想减少"拖滚动条大跨度滚动"
+   时的绘制量。但它**自带 paint containment(绘制限制)**,会把内部元素向外溢出的
+   投影裁掉 —— 产品卡的阴影就是这么消失的(阴影在 .product-grid__card 上,
+   而 .product-grid__card 正是 .product-card__content 的类之一,受限于外层网格项的绘制盒子)。
+   视觉优先,整体移除。
+
+   以后若还想拿回这份性能:把这个属性下移到**不承载投影的元素**上
+   (例如卡片内部的图片容器),而不是包着投影的网格项。
+   ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------
+   商品页「简短描述」区块
+
+   该区块渲染的是自定义字段 custom.short_description(模板里的 text_NtkdH9)。
+   字段为空时它输出 <p></p>,主题的 p:empty{display:none} 会把 <p> 隐藏,
+   但**区块自身的 padding 仍然占位**,于是价格和 Style 之间会留下一条约 20px 的空带。
+
+   处理:区块的 padding 已在模板里置 0,间距改到 <p> 上 ——
+     · 字段有值:视觉与原来完全一致(上下 10px、左右 15px);
+     · 字段为空:<p> 被 display:none,间距随元素一起消失,整块高度归零。
+
+   选择器带区块 id,避免影响其它 text 区块。
+   ------------------------------------------------------------------ */
+.product-details .text-block--text_NtkdH9 p {
+  padding-block: 10px;
+  padding-inline: 15px;
+}
+
+/* ------------------------------------------------------------------
+   空区块不占位(消除商品页的空带)
+
+   背景:product-details 的子区块由 snippets/group.liquid 排成 flex 列,带 gap: 12px。
+   blocks/custom-liquid.liquid 的外壳 <div> 是无条件输出的 —— 当里面的 Liquid
+   渲染为空时(例如没配自定义字段的 preorder notice),外壳仍然是一个高度 0 的
+   flex item,于是**前后各撑出一个 gap**,页面上就是一条十几二十像素的空带。
+   同理,short_description 区块的 <p> 被 p:empty{display:none} 隐藏后,
+   区块本身仍占着一个 flex item 的位置。
+
+   display: none 的元素不是 flex item,所以 gap 也不会被撑出来。
+
+   :not(:has(*)) = "没有元素子节点"(空或只有空白,不受白空格影响;
+   注意 :empty 会被空白字符破坏,所以这里不能用 :empty)。
+   代价:如果一个 custom-liquid 只输出纯文本、不输出任何标签,它也会被隐藏 ——
+   目前所有 custom-liquid 都输出标签,不受影响。
+   ------------------------------------------------------------------ */
+.custom-liquid:not(:has(*)) {
+  display: none;
+}
+
+/* 简短描述:字段为空时 <p> 是空的(甚至可能不存在),此时整块不占位 */
+.product-details .text-block--text_NtkdH9:not(:has(p:not(:empty))) {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   屏幕外卡片画廊的渲染跳过(阴影安全版)
+
+   背景:之前把 content-visibility: auto 加在 .product-grid__item 这类"包着卡片的网格项"上,
+   它自带的 paint containment 会把卡片向外溢出的投影裁掉 —— 产品卡阴影就是这样消失的,已移除。
+
+   这次的落点换成**画廊元素本身**(card-gallery-component),且**只限定在网格项里的卡片画廊**:
+     · 卡片的投影在 .product-card__content 上,是它的父级 → 不受影响;
+     · 画廊内部只有图片,且本来就被 overflow: hidden 裁剪 → 绘制限制在这里是安全的。
+
+   为什么要加 .product-grid__item / .resource-list__item 这个限定(2026-10-09 修正):
+     之前写成裸的 card-gallery-component,范围过宽 —— 快速加购弹窗的内容是从产品页
+     抓来的整段标记,产品页自身的画廊也会被套上 paint containment,导致弹窗里
+     图片只显示一小条。限定到网格项后,产品页画廊 / 弹窗 / 其他位置的画廊都不再受影响。
+
+   收益:屏幕外的卡片画廊直接跳过渲染 —— 图片不绘制,它内部那套滚动驱动动画
+   (主题给每张幻灯片都注册了 view-timeline + slide-reveal)也不再被每帧跟踪。
+   contain-intrinsic-size 用 auto + 兜底高度:卡片图有固定宽高比,尺寸稳定,滚动条不会跳。
+   ------------------------------------------------------------------ */
+.product-grid__item card-gallery-component,
+.resource-list__item card-gallery-component {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 400px;
+}
+
+/* ------------------------------------------------------------------
+   关闭 4.2.0 新增的"幻灯片滚动驱动动画"(掉帧主因)
+
+   实测对比:同主题的早期版本(3.5.1)编译 CSS 里
+   完全没有 view-timeline / animation-timeline / slide-reveal;而本店这版 4.2.0
+   给**每一张幻灯片**都注册了 view-timeline 并绑定了一个 scroll-driven 动画:
+
+     @supports (animation-timeline: auto) {
+       slideshow-slide { view-timeline-name: var(--slideshow-timeline) }
+       .slide__content { animation: slide-reveal both linear; animation-timeline: var(--slideshow-timeline) }
+     }
+
+   后果:页面上每一张幻灯片(每张商品卡 1~2 张、轮播、图文卡……)在滚动时都要被
+   逐帧跟踪 + 重算动画状态。元素一多,这就是掉帧的主要来源 —— 也正是"同主题、
+   早期版本很丝滑、本店版本掉帧"的差别所在。
+
+   注意:基础样式表(base.css)先加载,编译产物后加载,同级选择器会被它盖过,
+   所以这里必须用**更高特异性**才压得住。
+
+   范围(2026-10-09 修正):原来写成裸的 slideshow-slides > slideshow-slide,范围过宽 ——
+   它连产品页媒体画廊(快速加购弹窗的内容就是抓来的产品页标记)和首页轮播一起命中。
+   拆掉时间线会让消费端(.slide__content 上的 animation-timeline)失去参照而退化,
+   所以这类规则必须限定范围。
+   现在只限定在**卡片画廊内部**:掉帧主因(首页/集合页几十张商品卡)照样关掉,
+   产品页画廊、弹窗、轮播恢复原样。
+   附注:同日"弹窗里图只剩一小条"最终查明是 .product-information__media 的
+   padding-top: 50px + align-self: start 造成的,与本段无关,修复见文件末尾。
+   视觉影响:卡片幻灯片随滚动做 ±6px 位移 + 淡入的细微动效消失(其余动画不受影响)。
+   想恢复:删掉这一段即可(或把 animation-name 改成 slide-reveal)。
+   ------------------------------------------------------------------ */
+.product-card__content slideshow-slides > slideshow-slide {
+  animation-name: none;
+  view-timeline-name: none;
+}
+
+/* ------------------------------------------------------------------
+   修复:快速加购弹窗里商品图只显示一小条(2026-10-09)
+
+   病因不在弹窗,而在文件中部那段**给产品详情页调**的样式(约 2805-2824 行):
+
+     .product-information__media { order: 0; width: 0; min-width: 100% }
+     @media (min-width: 750px) {
+       .product-information__media { padding-top: 50px; position: sticky; align-self: start }
+     }
+
+   它的本意是详情页里"媒体列不跟着右侧详情列拉长,好让 sticky 生效"。
+   但快速加购弹窗的内容是从产品页**整段抓来的**,同样的 class 在弹窗里也命中:
+
+     · 弹窗里 .quick-add-modal__content 是 7 列网格,grid-template-rows: 100% 1fr;
+       媒体面板本来靠默认的 align-self: stretch 撑满第 1 行(≈616px);
+     · 被 align-self: start 改成"按内容高度"后,面板里唯一的子元素 media-gallery 是
+       position: absolute(不占流),内容高度 = 0 → 面板高度 = padding-top = 50px;
+     · 面板又是 overflow-y: auto,正好在 50px 处把图片裁掉 —— 所以只露出顶上一条。
+
+   这里只把这两条属性在弹窗内还原成主题默认值。特异性 0,2,0 > 0,1,0 能压过上面那段,
+   且选择器带 .quick-add-modal__content,产品详情页完全不受影响。
+   ------------------------------------------------------------------ */
+@media screen and (min-width: 750px) {
+  .quick-add-modal__content .product-information__media {
+    padding-top: 0;
+    align-self: stretch;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Store customisation — cart icon size (2026-10-11)
+
+   The theme pins non-account header action icons to --icon-size-md (22px) with
+   `.header-actions__action:not(.account-button) svg`, while the account button
+   is Shopify's account component (~28px avatar circle) — so the cart icon reads
+   smaller than its neighbour. Bump only the cart glyph.
+
+   Specificity (0,3,1) is higher than the theme's (0,2,1) rule, so this holds
+   even though base.css is loaded first.
+   ------------------------------------------------------------------ */
+.header-actions__action:not(.account-button) .header-actions__cart-icon svg {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+/* ------------------------------------------------------------------
+   Search popup product card background (2026-10-11)
+
+   搜索弹层里商品卡的悬停 / 选中背景。主题用 --card-bg-hover(= 前景色 5%,
+   看起来是灰的),店铺统一改成品牌浅蓝 #F2F9FE(与公告条同色)。
+   该变量在使用它的元素(卡片本身)上解析,所以直接赋值即可,无需拼优先级。
+   ------------------------------------------------------------------ */
+.predictive-search-results__card,
+.predictive-search-results__card--product {
+  --card-bg-hover: #F2F9FE;
+}
+
+/* ------------------------------------------------------------------
+   手机端菜单(抽屉)字号固定 16px(2026-10-11 店主需求)
+
+   主题把抽屉的三级字号写在这三个变量上,默认取全局字号 token
+   (--font-size--xlarge / --font-size--xl),所以这里用 calc 相对缩放:
+   以后你在主题设置里调全局字号,菜单也跟着变,不会脱节。
+
+   三级(主菜单 / 父项 / 子项)统一 16px;想再调就改下面三个 16px。
+   ------------------------------------------------------------------ */
+.menu-drawer__menu.has-submenu {
+  --menu-top-level-font-size: 16px;
+  --menu-parent-font-size: 16px;
+  --menu-child-font-size: 16px;
+}
+
+/* ------------------------------------------------------------------
+   手机端菜单(抽屉)里的系列图片:正方形 + 8px 圆角(2026-10-11 店主需求)
+
+   主题把抽屉图片的宽高比写死成 16/9(.menu-drawer__link-image),而 base.css
+   是**先加载**的,同特异性会输给它 —— 所以这里用父级限定把特异性提到 (0,2,0),
+   与主题自己依赖的 .menu-drawer__menu-item:has(> .menu-drawer__link-image) 同级。
+   圆角同理显式给 8px(主题用的是 --media-radius,这里要精确 8px)。
+
+   想改形状/圆角:改 aspect-ratio(1 / 1 = 正方形)和 border-radius 即可。
+   ------------------------------------------------------------------ */
+.menu-drawer__menu-item .menu-drawer__link-image {
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
 }

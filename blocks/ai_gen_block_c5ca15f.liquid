@@ -1,0 +1,449 @@
+{%- doc -%}
+  Article navigation: links to the previous and next post in the same blog.
+
+  Rewritten from the Shopify AI-generated version, which rendered two small
+  white boxes pinned to the far edges of the row (25% wide each, with a spacer
+  filling the middle), used colours outside the theme's palette, and leaked a
+  dead "next post" link on the newest article.
+
+  That dead link is a Liquid truthiness trap: the block initialised the two
+  variables with `assign x = blank`, and `blank` assigns an empty *string*,
+  which is truthy in Liquid — so the link rendered with an empty href. The
+  lookup below bounds-checks both indexes instead, and maps them the way blog
+  navigation is normally read: previous = older post, next = newer post
+  (`blog.articles` is ordered newest first).
+
+  This version also:
+
+    * lays the two links out as equal halves that fill the row,
+    * reuses the store's card treatment (1px border, 12px radius, subtle hover),
+      the same one the product cards and the "Recommended for you" carousel use,
+    * keeps the theme's colour and typography tokens, so a palette change in the
+      editor propagates here,
+    * can be filled as one coloured row (Background) — setting it drops the
+      divider line and adds matching inline padding — with separate hover
+      background and hover border colours,
+    * shows the neighbouring article title, which is what makes prev/next useful.
+
+  The block renders nothing when the article has no neighbours, and it still
+  answers to `blog.articles`, so it works on any blog.
+
+  @example
+  {% content_for 'block', type: 'ai_gen_block_c5ca15f', id: 'article-navigation' %}
+{%- enddoc -%}
+
+{% liquid
+  assign ai_gen_id = block.id | replace: '_', '' | downcase
+
+  # blog.articles comes back newest first, so the article at index + 1 is the
+  # older one ("previous post") and the article at index - 1 is the newer one
+  # ("next post").
+  assign previous_article = nil
+  assign next_article = nil
+
+  if article and blog
+    for blog_article in blog.articles
+      if blog_article.id == article.id
+        assign current_index = forloop.index0
+        break
+      endif
+    endfor
+
+    # `0` is truthy in Liquid, so this only skips the not-found case.
+    if current_index
+      assign older_index = current_index | plus: 1
+      assign newer_index = current_index | minus: 1
+
+      if older_index < blog.articles.size
+        assign previous_article = blog.articles[older_index]
+      endif
+
+      if newer_index >= 0
+        assign next_article = blog.articles[newer_index]
+      endif
+    endif
+  endif
+
+  assign link_width = block.settings.button_width_percent
+
+  # A single neighbour gets the whole row; with none, the block would render
+  # nothing at all (a blog with one post), so it offers a way back instead.
+  assign solo = false
+  if previous_article
+    unless next_article
+      assign solo = true
+    endunless
+  endif
+  if next_article
+    unless previous_article
+      assign solo = true
+    endunless
+  endif
+
+  assign show_back_link = false
+  unless previous_article or next_article
+    if block.settings.show_back_link
+      assign show_back_link = true
+    endif
+  endunless
+
+  assign blog_url = blog.url | default: routes.root_url
+%}
+
+{%- if previous_article or next_article or show_back_link -%}
+  {% style %}
+    .blog-nav-{{ ai_gen_id }} {
+      display: block;
+      width: {{ block.settings.desktop_width_percent }}%;
+      max-width: 100%;
+      {%- if block.settings.text_color != blank %}
+      color: {{ block.settings.text_color }};
+      {%- endif %}
+      {%- if block.settings.background_color != blank %}
+      background: {{ block.settings.background_color }};
+      border-radius: {{ block.settings.corner_radius }}px;
+      padding-inline: {{ block.settings.padding }}px;
+      {%- endif %}
+    }
+
+    .blog-nav-{{ ai_gen_id }}__list {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: var(--gap-md, 12px);
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      padding-block: {{ block.settings.padding }}px;
+      {%- if block.settings.background_color == blank %}
+      border-top: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10));
+      {%- endif %}
+      list-style: none;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__link {
+      display: flex;
+      flex: 0 1 {{ link_width }}%;
+      align-items: center;
+      gap: var(--gap-sm, 10px);
+      min-width: 0;
+      padding: 14px 16px;
+      color: inherit;
+      text-decoration: none;
+      background: {{ block.settings.button_background | default: 'transparent' }};
+      border: 1px solid {{ block.settings.border_color | default: '#ECECEC' }};
+      border-radius: {{ block.settings.corner_radius }}px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__link:hover {
+      background: {{ block.settings.hover_background | default: 'transparent' }};
+      border-color: {{ block.settings.hover_border_color | default: 'rgb(var(--color-foreground-rgb) / var(--opacity-30))' }};
+      box-shadow: 0 4px 12px rgb(var(--color-shadow-rgb, 0 0 0) / 0.06);
+    }
+
+    .blog-nav-{{ ai_gen_id }}__link:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    /* Only one neighbour: keep the button at its normal half width (the same
+       flex basis as when both exist), so it does not stretch across the row. */
+    .blog-nav-{{ ai_gen_id }}__link--solo {
+      flex: 0 1 {{ link_width }}%;
+    }
+
+    /* No neighbour at all (a blog with a single post): offer the way back. */
+    .blog-nav-{{ ai_gen_id }}__link--back {
+      flex: 1 1 100%;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__link--back:hover .blog-nav-{{ ai_gen_id }}__arrow {
+      translate: -2px 0;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__link--next {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    /* A lone "Next" sits on the right, where it would be with a neighbour. */
+    .blog-nav-{{ ai_gen_id }}__link--next.blog-nav-{{ ai_gen_id }}__link--solo {
+      margin-inline-start: auto;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__arrow {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      transition: translate 0.2s ease;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__link:hover .blog-nav-{{ ai_gen_id }}__arrow {
+      translate: -2px 0;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__link--next:hover .blog-nav-{{ ai_gen_id }}__arrow {
+      translate: 2px 0;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .blog-nav-{{ ai_gen_id }}__label {
+      font-size: var(--font-size--xs, 0.8125rem);
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+      color: rgb(var(--color-foreground-rgb) / var(--opacity-60, 0.6));
+    }
+
+    .blog-nav-{{ ai_gen_id }}__title {
+      display: -webkit-box;
+      overflow: hidden;
+      font-size: {{ block.settings.title_size }}px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-overflow: ellipsis;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    @media screen and (max-width: 749px) {
+      .blog-nav-{{ ai_gen_id }}__list {
+        flex-direction: column;
+        gap: var(--gap-sm, 10px);
+      }
+
+      .blog-nav-{{ ai_gen_id }}__link {
+        flex: 1 1 auto;
+        width: 100%;
+      }
+    }
+  {% endstyle %}
+
+  <div class="blog-nav-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+    <nav class="blog-nav-{{ ai_gen_id }}__list" aria-label="{{ block.settings.navigation_label | escape }}">
+      {%- if previous_article -%}
+        <a
+          class="blog-nav-{{ ai_gen_id }}__link{% if solo %} blog-nav-{{ ai_gen_id }}__link--solo{% endif %}"
+          href="{{ previous_article.url }}"
+          rel="prev"
+        >
+          <svg
+            class="blog-nav-{{ ai_gen_id }}__arrow"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="blog-nav-{{ ai_gen_id }}__copy">
+            <span class="blog-nav-{{ ai_gen_id }}__label">{{ block.settings.previous_label | escape }}</span>
+            <span class="blog-nav-{{ ai_gen_id }}__title">{{ previous_article.title }}</span>
+          </span>
+        </a>
+      {%- endif -%}
+
+      {%- if next_article -%}
+        <a
+          class="blog-nav-{{ ai_gen_id }}__link blog-nav-{{ ai_gen_id }}__link--next{% if solo %} blog-nav-{{ ai_gen_id }}__link--solo{% endif %}"
+          href="{{ next_article.url }}"
+          rel="next"
+        >
+          <span class="blog-nav-{{ ai_gen_id }}__copy">
+            <span class="blog-nav-{{ ai_gen_id }}__label">{{ block.settings.next_label | escape }}</span>
+            <span class="blog-nav-{{ ai_gen_id }}__title">{{ next_article.title }}</span>
+          </span>
+          <svg
+            class="blog-nav-{{ ai_gen_id }}__arrow"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      {%- endif -%}
+
+      {%- if show_back_link -%}
+        <a
+          class="blog-nav-{{ ai_gen_id }}__link blog-nav-{{ ai_gen_id }}__link--back"
+          href="{{ blog_url }}"
+        >
+          <svg
+            class="blog-nav-{{ ai_gen_id }}__arrow"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="blog-nav-{{ ai_gen_id }}__copy">
+            <span class="blog-nav-{{ ai_gen_id }}__label">{{ block.settings.back_label | escape }}</span>
+            {%- if blog.title != blank -%}
+              <span class="blog-nav-{{ ai_gen_id }}__title">{{ blog.title }}</span>
+            {%- endif -%}
+          </span>
+        </a>
+      {%- endif -%}
+    </nav>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Blog article navigation",
+  "tag": null,
+  "class": "blog-article-navigation",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Labels"
+    },
+    {
+      "type": "text",
+      "id": "navigation_label",
+      "label": "Navigation label",
+      "info": "Screen-reader only",
+      "default": "Article navigation"
+    },
+    {
+      "type": "text",
+      "id": "previous_label",
+      "label": "Previous label",
+      "default": "Previous article"
+    },
+    {
+      "type": "text",
+      "id": "next_label",
+      "label": "Next label",
+      "default": "Next article"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_back_link",
+      "label": "Show a link back to the blog",
+      "info": "Used when the article has no previous or next post, so the block is never empty.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "back_label",
+      "label": "Back link label",
+      "default": "Back to all articles"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Block width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "button_width_percent",
+      "label": "Button width",
+      "info": "50% = the two buttons split the row",
+      "min": 25,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "info": "Fills the whole navigation row. Leave empty for no background and keep the divider line above.",
+      "placeholder": "None"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "placeholder": "Default"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "hover_background",
+      "label": "Button background on hover",
+      "default": "#FAFAFA"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#ECECEC"
+    },
+    {
+      "type": "color",
+      "id": "hover_border_color",
+      "label": "Border on hover",
+      "placeholder": "Default"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog article navigation"
+    }
+  ]
+}
+{% endschema %}

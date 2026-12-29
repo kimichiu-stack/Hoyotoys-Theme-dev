@@ -4,8 +4,8 @@
     "theme_name": "Horizon",
     "theme_version": "4.5.1",
     "theme_author": "Shopify",
-    "theme_documentation_url": "https:\/\/help.shopify.com\/manual\/online-store\/themes",
-    "theme_support_url": "https:\/\/support.shopify.com\/"
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://support.shopify.com/"
   },
   {
     "name": "t:names.logo_and_favicon",
@@ -1566,7 +1566,7 @@
         "type": "url",
         "id": "empty_cart_button_link",
         "label": "t:settings.empty_cart_button_link",
-        "default": "\/collections\/all"
+        "default": "/collections/all"
       },
       {
         "type": "header",
@@ -2115,6 +2115,220 @@
           }
         ],
         "default": "equal-width-buttons"
+      }
+    ]
+  },
+  {
+    "name": "Blog post",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "article_show_toc",
+        "label": "Show table of contents on every blog post",
+        "info": "Off by default. To show the table of contents on a single post, add the tag \"toc\" to that post instead (the post also needs 3 or more H2 or H3 headings).",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Cart drawer",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "cart_empty_image",
+        "label": "Image on the empty cart",
+        "info": "Shown above \"Your cart is empty\" in the cart drawer. Leave empty for none."
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_goal_bar",
+        "label": "Show the free shipping bar",
+        "info": "The bar sits above the items in the cart drawer.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_free_shipping_threshold",
+        "label": "Free shipping threshold",
+        "info": "Amount in your store currency, for example 69.99. Leave empty to hide the bar.",
+        "default": "69.99"
+      },
+      {
+        "type": "text",
+        "id": "cart_goal_message",
+        "label": "Message below the threshold",
+        "info": "Write {remaining} where the amount still needed should appear. The word FREE is highlighted in the store blue automatically.",
+        "default": "You're {remaining} away from FREE shipping!"
+      },
+      {
+        "type": "text",
+        "id": "cart_goal_message_done",
+        "label": "Message once the threshold is reached",
+        "default": "You've unlocked FREE shipping!"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_goal_show_icon",
+        "label": "Show the delivery icon on the bar",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_tax_info",
+        "label": "Show the tax and shipping note",
+        "info": "The small line above the subtotal, e.g. \"Taxes and shipping calculated at checkout.\" Also applies to the cart page.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_protection",
+        "label": "Show the shipping protection line",
+        "default": true
+      },
+      {
+        "type": "product",
+        "id": "cart_protection_product",
+        "label": "Shipping protection product",
+        "info": "The product added to the cart when the box is ticked. Keep it unlisted."
+      }
+    ]
+  },
+  {
+    "name": "Search popup",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "search_show_recent",
+        "label": "Show recent searches",
+        "info": "Terms this visitor searched before. Kept in their own browser only.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "search_recent_heading",
+        "label": "Recent searches heading",
+        "default": "Recent searches"
+      },
+      {
+        "type": "range",
+        "id": "search_recent_limit",
+        "label": "How many recent searches to keep",
+        "min": 3,
+        "max": 10,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "type": "checkbox",
+        "id": "search_show_trending",
+        "label": "Show trending searches",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "search_trending_heading",
+        "label": "Trending searches heading",
+        "default": "Trending searches"
+      },
+      {
+        "type": "textarea",
+        "id": "search_trending_terms",
+        "label": "Trending keywords",
+        "info": "One per line (commas also work). Each keyword becomes a pill linking to that search. Leave empty to hide the block.",
+        "default": "Diesel\nJump Shop\nFigure\nPhainon\nZayne\nIdia Shroud\nHorikoshi Exhibition\nCherry Blossom"
+      },
+      {
+        "type": "text",
+        "id": "search_clear_label",
+        "label": "\"Clear\" button label",
+        "default": "Clear"
+      }
+    ]
+  },
+  {
+    "name": "HOYO 主题色与阴影 (Silicon Mist)",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "全站 Silicon Mist 设计系统的全局配色：按钮、卡片硬投影、描边、标题高亮、贴纸/标签、卖点条、Series 墙、首页海报框等都会跟随这里的设置。修改后保存即可全站生效。"
+      },
+      {
+        "type": "header",
+        "content": "主色阶"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_primary",
+        "label": "主色（按钮底 / 强调）",
+        "default": "#78DBFF"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_primary_soft",
+        "label": "主色浅一档（悬停 / 贴纸）",
+        "default": "#91E2FF"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_marker",
+        "label": "高亮色（标题荧光笔 / 标签底）",
+        "default": "#B4EBFF"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_surface_alt",
+        "label": "浅色区块底",
+        "default": "#E1F7FF"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_paper",
+        "label": "页面纸底",
+        "default": "#F6FDFF"
+      },
+      {
+        "type": "header",
+        "content": "墨色与文字"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_ink",
+        "label": "墨色（描边 / 标题正文）",
+        "default": "#0B2239"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_ink_deep",
+        "label": "深墨（深色区块底）",
+        "default": "#06304D"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_ink_soft",
+        "label": "次级文字",
+        "default": "#33546E"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_color_blue_deep",
+        "label": "深蓝强调（链接 / 图标）",
+        "default": "#0E6EA8"
+      },
+      {
+        "type": "header",
+        "content": "硬投影（阴影）颜色"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_shadow_card_color",
+        "label": "卡片硬投影颜色（商品卡 / 海报框 / 卖点卡 / 系列卡）",
+        "default": "#78DBFF"
+      },
+      {
+        "type": "color",
+        "id": "hoyo_shadow_btn_color",
+        "label": "按钮硬投影颜色（全站 CTA 按钮）",
+        "default": "#0B2239"
       }
     ]
   }

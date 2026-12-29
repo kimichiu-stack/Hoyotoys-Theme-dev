@@ -1,0 +1,482 @@
+/* ==========================================================================
+   HoYo Toys — "Silicon Mist" Design System (phase 1: global skin layer)
+   --------------------------------------------------------------------------
+   漫画波普 / 新粗野主义视觉层：粗描边 + 硬投影 + 半调网点 + 纸纹底
+   色系 Silicon Mist: #78DBFF #91E2FF #B4EBFF #E1F7FF #F6FDFF
+   衍生墨色: ink #0B2239 / ink-deep #06304D / ink-soft #33546E / blue-deep #0E6EA8
+   加载顺序：位于 base.css 之后（见 snippets/stylesheets.liquid）
+   所有数值与 design-system/tokens.css 保持同源。
+   ========================================================================== */
+
+:root {
+  /* ---- Silicon Mist 主色阶 ---- */
+  --sm-500: #78DBFF;
+  --sm-400: #91E2FF;
+  --sm-300: #B4EBFF;
+  --sm-200: #E1F7FF;
+  --sm-100: #F6FDFF;
+
+  /* ---- 衍生中性色 ---- */
+  --ink: #0B2239;
+  --ink-deep: #06304D;
+  --ink-soft: #33546E;
+  --blue-deep: #0E6EA8;
+
+  /* ---- 表面 ---- */
+  --surface-card: #FFFFFF;
+  --surface-page: var(--sm-100);
+  --surface-alt: var(--sm-200);
+  --line-soft: rgba(11, 34, 57, 0.14);
+  --halftone-dot: rgba(11, 34, 57, 0.14);
+
+  /* ---- 描边 / 硬投影 ----
+     阴影颜色由独立令牌控制，可在 后台 → 主题设置 → HOYO 主题色与阴影 全局修改
+     （见 snippets/hoyo-design-tokens.liquid） */
+  --hoyo-border: 2px solid var(--ink);
+  --hoyo-border-bold: 3px solid var(--ink);
+  --hoyo-shadow-card-color: var(--sm-500);
+  --hoyo-shadow-btn-color: var(--ink);
+  --hoyo-shadow-card: 6px 6px 0 var(--hoyo-shadow-card-color);
+  --hoyo-shadow-card-hover: 8px 8px 0 var(--hoyo-shadow-card-color);
+  --hoyo-shadow-btn: 0 4px 0 var(--hoyo-shadow-btn-color);
+  --hoyo-shadow-btn-hover: 0 5px 0 var(--hoyo-shadow-btn-color);
+  --hoyo-shadow-btn-active: 0 2px 0 var(--hoyo-shadow-btn-color);
+
+  /* ---- 动效 ---- */
+  --hoyo-ease: cubic-bezier(0.2, 0, 0, 1);
+  --hoyo-duration: 0.16s;
+}
+
+/* ==========================================================================
+   1. 页面纸纹底 + 基础文字
+   ========================================================================== */
+body {
+  background-color: var(--sm-100) !important;
+  /* 只铺两块小尺寸平铺纹理（网点 + 斜线），不再画通篇大渐变
+     —— 整页高的渐变在滚动时会增加栅格化/绘制开销，是小屏卡顿的来源之一 */
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(11, 34, 57, 0.05) 0.8px, transparent 0.9px),
+    repeating-linear-gradient(115deg, transparent 0 17px, rgba(11, 34, 57, 0.025) 17px 18px, transparent 18px 34px);
+  background-size: 18px 18px, 44px 44px;
+  background-repeat: repeat, repeat;
+  background-attachment: scroll;
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--sm-400);
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   2. 公告条：亮蓝底 + 墨色文字 + 胶囊 CTA（对应参考站黄色顶条）
+   ========================================================================== */
+.announcement-bar {
+  background-color: var(--sm-500) !important;
+  color: var(--ink) !important;
+  border-bottom: var(--hoyo-border) !important;
+}
+
+.announcement-bar .text-block,
+.announcement-bar__slide {
+  --color: var(--ink) !important;
+  --color-rgb: 11 34 57 !important;
+  color: var(--ink) !important;
+  font-weight: 700;
+}
+
+.announcement-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.announcement-bar__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 12px;
+  background: var(--ink) !important;
+  color: var(--sm-100) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.announcement-bar__cta:hover {
+  background: var(--sm-400) !important;
+  color: var(--ink) !important;
+}
+
+/* ==========================================================================
+   3. 头部：墨色底 + 亮蓝 logo + 大写粗体导航
+   ========================================================================== */
+.header-section {
+  border-bottom: var(--hoyo-border) !important;
+}
+
+.header .menu-list__link,
+.header .menu-list__link-title,
+.header .menu-list__trigger,
+.header .mega-menu__link--parent {
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.header .menu-list__link:hover,
+.header .menu-list__trigger:hover {
+  color: var(--sm-500) !important;
+}
+
+.header .header-actions__action {
+  color: var(--sm-100) !important;
+}
+
+.header .header-actions__action:hover {
+  color: var(--sm-500) !important;
+}
+
+/* 头部搜索框：白底墨边胶囊 */
+.header .search-input,
+.header input[type='search'] {
+  background: var(--surface-card) !important;
+  color: var(--ink) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 999px !important;
+}
+
+.header .search-input::placeholder {
+  color: var(--ink-soft) !important;
+}
+
+/* ==========================================================================
+   4. 按钮：亮蓝底 + 墨色粗边 + 底部硬投影（按压下沉）
+   ========================================================================== */
+:is(.button, .button-secondary, .button-custom, button.shopify-payment-button__button--unbranded):not(.button-unstyled):not(.close-button):not(.menu-drawer__close-button):not(.menu-drawer__back-button):not(.cart-drawer__close-button):not(.predictive-search__close-modal-button):not(.cart-items__empty-button):not(.skip-to-content-link):not(.slideshow-control):not(.quick-add__button) {
+  border: var(--hoyo-border) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--hoyo-shadow-btn) !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition:
+    transform var(--hoyo-duration) var(--hoyo-ease),
+    box-shadow var(--hoyo-duration) var(--hoyo-ease),
+    background-color var(--hoyo-duration) var(--hoyo-ease),
+    color var(--hoyo-duration) var(--hoyo-ease) !important;
+}
+
+:is(.button, .button-secondary, .button-custom, button.shopify-payment-button__button--unbranded):not(.button-unstyled):not(.close-button):not(.menu-drawer__close-button):not(.menu-drawer__back-button):not(.cart-drawer__close-button):not(.predictive-search__close-modal-button):not(.cart-items__empty-button):not(.skip-to-content-link):not(.slideshow-control):not(.quick-add__button):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--hoyo-shadow-btn-hover) !important;
+}
+
+:is(.button, .button-secondary, .button-custom, button.shopify-payment-button__button--unbranded):not(.button-unstyled):not(.close-button):not(.menu-drawer__close-button):not(.menu-drawer__back-button):not(.cart-drawer__close-button):not(.predictive-search__close-modal-button):not(.cart-items__empty-button):not(.skip-to-content-link):not(.slideshow-control):not(.quick-add__button):active {
+  transform: translateY(2px);
+  box-shadow: var(--hoyo-shadow-btn-active) !important;
+}
+
+/* 卡片快捷加购按钮：不套用主题主按钮的墨色内描边（保留 quick-add-styles 自带的浅描边） */
+.quick-add__button {
+  --button-border-width: 0 !important;
+}
+
+/* ==========================================================================
+   5. 商品卡：白底（不套描边与硬投影，仅保留白底）
+   ========================================================================== */
+.product-card__content {
+  background-color: var(--surface-card) !important;
+}
+
+/* 合集卡 / 资源卡（博客卡等）同款处理 */
+.resource-card__content {
+  --border-width: 2px !important;
+  --border-style: solid !important;
+  --border-color: var(--ink) !important;
+  --border-radius: 14px !important;
+  background-color: var(--surface-card) !important;
+  box-shadow: var(--hoyo-shadow-card) !important;
+}
+
+/* ==========================================================================
+   6. 徽章：胶囊 + 墨边 + 大写字重（NEW 实心亮蓝 / PRE-ORDER 白底 / SALE 亮蓝 / 售罄浅蓝）
+   ========================================================================== */
+.badge:not(product-card .badge),
+.product-badges__badge:not(product-card .product-badges__badge) {
+  border-radius: 999px !important;
+  border: 2px solid var(--ink) !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+  padding: 3px 9px !important;
+  line-height: 1.15 !important;
+}
+
+.badge--new:not(product-card .badge--new) {
+  background-color: #e3f2fd !important;
+  color: #1565c0 !important;
+  border-color: #1565c0 !important;
+}
+
+.badge--preorder:not(product-card .badge--preorder),
+.badge--preorder-inline:not(product-card .badge--preorder-inline) {
+  background-color: #fffaee !important;
+  color: #bb5400 !important;
+  border: 2px solid #bb5400 !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+}
+
+/* ==========================================================================
+   7. 页脚：墨色底 + 亮蓝点缀（颜色主要由 footer-group.json 驱动，这里补细节）
+   ========================================================================== */
+.shopify-section-group-footer-group a:hover {
+  color: var(--sm-500) !important;
+}
+
+.shopify-section-group-footer-group .button:not(.button-unstyled) {
+  box-shadow: 0 4px 0 var(--ink-deep) !important;
+}
+
+/* ==========================================================================
+   8. 焦点可见性 & 细节
+   ========================================================================== */
+:is(.button, .button-secondary, .button-custom, a, button):focus-visible {
+  outline: 3px solid var(--blue-deep);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   9. 漫画组件套件（供自定义 section 复用）
+   ========================================================================== */
+.hoyo-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+
+.hoyo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: var(--hoyo-border);
+  border-radius: 10px;
+  background: var(--sm-500);
+  color: var(--ink);
+  box-shadow: var(--hoyo-shadow-btn);
+  font-family: var(--font-heading--family, Inter, sans-serif);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--hoyo-duration) var(--hoyo-ease),
+    box-shadow var(--hoyo-duration) var(--hoyo-ease),
+    background-color var(--hoyo-duration) var(--hoyo-ease);
+}
+
+.hoyo-btn:hover {
+  background: var(--sm-400);
+  transform: translateY(-1px);
+  box-shadow: var(--hoyo-shadow-btn-hover);
+}
+
+.hoyo-btn:active {
+  transform: translateY(2px);
+  box-shadow: var(--hoyo-shadow-btn-active);
+}
+
+.hoyo-btn--secondary {
+  background: var(--surface-card);
+  color: var(--ink);
+}
+
+.hoyo-btn--secondary:hover {
+  background: var(--sm-200);
+}
+
+.hoyo-btn--sm {
+  min-height: 38px;
+  padding-inline: 14px;
+  font-size: 12px;
+}
+
+.hoyo-sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  background: var(--sm-400);
+  color: var(--ink);
+  border: var(--hoyo-border);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-heading--family, Inter, sans-serif);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.hoyo-bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 12px 16px;
+  background: var(--surface-card);
+  color: var(--ink);
+  border: var(--hoyo-border);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.hoyo-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(16px, 2vw, 24px);
+}
+
+.hoyo-section-head__title {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+  margin: 0;
+  padding: 0.1em 0.32em;
+  color: var(--ink);
+  font-family: var(--font-heading--family, Inter, sans-serif);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hoyo-section-head__title::before {
+  content: "";
+  position: absolute;
+  inset: 14% -0.1em 4% -0.1em;
+  z-index: -1;
+  background: var(--sm-400);
+  border: var(--hoyo-border);
+  border-radius: 6px;
+  transform: skewX(-8deg) rotate(-1deg);
+}
+
+.hoyo-section-head__sub {
+  margin: 0.45rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   10. 给现有首页区块补齐漫画章节标题（商品列表 / 轮播 / 评论 / 博客）
+   ========================================================================== */
+.section-resource-list__header .text-block h2,
+.section-resource-list__header .text-block h3 {
+  display: inline-block !important;
+  width: fit-content !important;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 0.12em !important;
+  color: var(--ink) !important;
+  font-family: var(--font-heading--family, Inter, sans-serif) !important;
+  font-size: clamp(1.4rem, 2.3vw, 2rem) !important;
+  font-weight: 900 !important;
+  line-height: 1.04 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  background-image: linear-gradient(transparent 58%, var(--sm-300) 58%, var(--sm-300) 94%, transparent 94%);
+  background-repeat: no-repeat;
+}
+
+.pcarousel__heading {
+  display: table !important;
+  width: auto !important;
+  margin: 6px auto 18px !important;
+  padding: 6px 14px !important;
+  color: var(--ink) !important;
+  font-family: var(--font-heading--family, Inter, sans-serif) !important;
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem) !important;
+  font-weight: 900 !important;
+  line-height: 1.05 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  background: var(--sm-400) !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 8px !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
+}
+
+@media screen and (max-width: 749px) {
+  .pcarousel__heading {
+    margin-inline: 16px !important;
+  }
+}
+
+.u-review-grid-heading {
+  display: table !important;
+  margin-inline: auto !important;
+  padding: 0 0.14em !important;
+  color: var(--ink) !important;
+  font-family: var(--font-heading--family, Inter, sans-serif) !important;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem) !important;
+  font-weight: 900 !important;
+  line-height: 1.04 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  background-image: linear-gradient(transparent 56%, var(--sm-400) 56%, var(--sm-400) 94%, transparent 94%);
+  background-repeat: no-repeat;
+}
+
+.featured-blog-posts .text-block.h1 h3,
+.featured-blog-posts .text-block.h1 h2 {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 100%;
+  margin-inline: auto !important;
+  padding: 0 0.12em !important;
+  color: var(--ink) !important;
+  font-family: var(--font-heading--family, Inter, sans-serif) !important;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem) !important;
+  font-weight: 900 !important;
+  line-height: 1.04 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  background-image: linear-gradient(transparent 56%, var(--sm-400) 56%, var(--sm-400) 94%, transparent 94%);
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoyo-btn {
+    transition: none;
+  }
+}

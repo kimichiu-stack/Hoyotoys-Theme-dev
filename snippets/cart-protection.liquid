@@ -1,0 +1,65 @@
+{%- doc -%}
+  Optional shipping protection line for the cart drawer.
+
+  Ticking the box adds the product chosen in Theme settings → Cart drawer →
+  "Shipping protection product" to the cart; unticking it removes that line again.
+  assets/cart-drawer-addons.js does the cart mutation and lets the theme redraw the
+  drawer, so the ticked state here always comes from the cart itself.
+{%- enddoc -%}
+
+{%- if settings.cart_show_protection -%}
+  {%- assign protection_product = settings.cart_protection_product -%}
+  {%- if protection_product != blank -%}
+    {%- liquid
+      assign protection_variant = protection_product.selected_or_first_available_variant
+
+      assign protection_in_cart = false
+      for item in cart.items
+        if item.product_id == protection_product.id
+          assign protection_in_cart = true
+        endif
+      endfor
+    -%}
+
+    {%- if protection_variant -%}
+      <label class="cart-protection" for="cart-protection-input">
+        <input
+          type="checkbox"
+          id="cart-protection-input"
+          class="cart-protection__input"
+          data-cart-protection
+          data-variant-id="{{ protection_variant.id }}"
+          {% if protection_in_cart %}
+            checked
+          {% endif %}
+        >
+        {%- if protection_product.featured_image -%}
+          <span class="cart-protection__media">
+            {{
+              protection_product.featured_image
+              | image_url: width: 88
+              | image_tag:
+                loading: 'lazy',
+                widths: '44, 88',
+                sizes: '44px',
+                alt: protection_product.featured_image.alt
+              | default: protection_product.title
+            }}
+          </span>
+        {%- endif -%}
+        <span class="cart-protection__body">
+          <span class="cart-protection__title">
+            {{ protection_product.title }}
+            <span class="cart-protection__price">{{ protection_variant.price | money }}</span>
+          </span>
+          {%- if protection_product.description != blank -%}
+            <span class="cart-protection__note">
+              {{- protection_product.description | strip_html | truncate: 120 -}}
+            </span>
+          {%- endif -%}
+        </span>
+        <span class="cart-protection__switch" aria-hidden="true"></span>
+      </label>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

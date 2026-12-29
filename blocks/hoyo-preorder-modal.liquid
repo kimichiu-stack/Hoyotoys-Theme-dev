@@ -1,0 +1,69 @@
+{%- doc -%}
+  预购说明弹窗(HOYO)。文字/颜色/字号/补充内容可在编辑器里改;弹窗正文仍来自产品元字段。
+{%- enddoc -%}
+
+{% render 'hoyo-preorder-notice',
+  button_label: block.settings.button_label,
+  modal_title: block.settings.modal_title,
+  icon_color: block.settings.icon_color,
+  value_font_size: block.settings.value_font_size,
+  modal_extra_content: block.settings.modal_extra_content,
+  step1_title: block.settings.step1_title,
+  step1_desc: block.settings.step1_desc,
+  step2_title: block.settings.step2_title,
+  step2_desc: block.settings.step2_desc,
+  step3_title: block.settings.step3_title,
+  step3_desc: block.settings.step3_desc,
+  step4_title: block.settings.step4_title,
+  step4_desc: block.settings.step4_desc,
+  answer1: block.settings.answer1,
+  answer2: block.settings.answer2,
+  answer3: block.settings.answer3,
+  answer4: block.settings.answer4,
+  answer5: block.settings.answer5
+%}
+
+{% schema %}
+{
+  "name": "HOYO 预购说明弹窗",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "button_label", "label": "触发按钮文字", "default": "Pre-order Product Guide" },
+    { "type": "text", "id": "modal_title", "label": "弹窗标题", "default": "Pre-order Product Guide" },
+    { "type": "header", "content": "外观" },
+    { "type": "color", "id": "icon_color", "label": "图标 SVG 颜色", "default": "#4a5568" },
+    {
+      "type": "range",
+      "id": "value_font_size",
+      "label": "时间字段字号",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    { "type": "header", "content": "时间线文案" },
+    { "type": "text", "id": "step1_title", "label": "第 1 步 · 标题", "default": "Place Your Pre-order" },
+    { "type": "text", "id": "step1_desc", "label": "第 1 步 · 说明", "default": "How Does Pre-ordering Work?" },
+    { "type": "text", "id": "step2_title", "label": "第 2 步 · 标题", "default": "Production & Transport" },
+    { "type": "text", "id": "step2_desc", "label": "第 2 步 · 说明", "default": "Could Shipping Be Delayed?" },
+    { "type": "text", "id": "step3_title", "label": "第 3 步 · 标题", "default": "Stock Arrival & Arrange Shipment" },
+    { "type": "text", "id": "step3_desc", "label": "第 3 步 · 说明", "default": "What Happens When Stock Arrives?" },
+    { "type": "text", "id": "step4_title", "label": "第 4 步 · 标题", "default": "Payment & Fulfillment" },
+    { "type": "text", "id": "step4_desc", "label": "第 4 步 · 说明", "default": "How Will My Order Be Fulfilled?" },    { "type": "header", "content": "时间线解答段落" },
+    { "type": "textarea", "id": "answer1", "label": "第 1 步 · 解答", "default": "By placing a pre-order, you reserve stock before the product arrives. If you miss the pre-order deadline, please follow our updates." },
+    { "type": "textarea", "id": "answer2", "label": "第 2 步 · 解答", "default": "The current estimated shipping date is based on the release schedule announced by the brand. Delays may happen and are not grounds for cancellation or a refund." },
+    { "type": "textarea", "id": "answer3", "label": "第 3 步 · 解答", "default": "Once the items arrive at the warehouse, we will inspect and ship them, and you will receive a tracking code." },
+    { "type": "textarea", "id": "answer4", "label": "第 4 步 · 解答(上)", "default": "Pre-orders must be paid in full at checkout. The item is held for you and can not be canceled." },
+    { "type": "textarea", "id": "answer5", "label": "第 4 步 · 解答(下)", "default": "Prices may be adjusted for remaining stock, but your locked-in price is honored." },    { "type": "header", "content": "弹窗内容" },
+    {
+      "type": "richtext",
+      "id": "modal_extra_content",
+      "label": "弹窗补充内容(显示在时间线上方)",
+      "info": "留空则不显示。时间线本身来自产品元字段(order_deadline / est_shipping_time)。",
+      "default": "<p></p>"
+    }
+  ],
+  "presets": [{ "name": "HOYO 预购说明弹窗" }]
+}
+{% endschema %}

@@ -1,0 +1,53 @@
+{%- doc -%}
+  系列块:一个系列 = 一个 Tab + 一个面板。
+
+  由 sections/custom-pop-carousel.liquid 通过 {% content_for 'blocks' %} 渲染,
+  内部再用 {% content_for 'blocks' %} 渲染 series-product 卡片。
+
+  对外契约(见 sections/custom-pop-carousel.liquid 里的 HTML 与 CSS):
+    · `.pcarousel__panel`        —— 面板;`data-title` 是 Tab 文字(JS 按它建 Tab 按钮)
+    · `data-bg`                  —— 该系列的模糊背景图(200px 小图);留空则由 JS
+                                    取本面板第一张卡片的 `data-bg-src`
+    · `.pcarousel__track`        —— 卡片轨道(滚动/吸附都在这一层)
+    · `{{ block.shopify_attributes }}` —— 主题编辑器里点选本块用(内容是真元素,不额外包一层)
+
+  @param {object} block - 本块的 block 对象
+{%- enddoc -%}
+
+<div
+  class="pcarousel__panel"
+  data-panel
+  data-title="{{ block.settings.title | escape }}"
+  {%- if block.settings.image != blank %}
+    data-bg="{{ block.settings.image | image_url: width: 200 }}"
+  {%- endif %}
+  role="tabpanel"
+  {{ block.shopify_attributes }}
+>
+  <div class="pcarousel__track" data-track>
+    {% content_for 'blocks' %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "系列（一个 Tab）",
+  "tag": null,
+  "blocks": [{ "type": "series-product" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Tab 名称",
+      "default": "系列",
+      "info": "显示在区块上方的分类 Tab 上。只有一个系列时 Tab 不会显示。"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "模糊背景图（可选）",
+      "info": "留空则用本系列第一张卡片图自动生成的 200px 小图（省流量、也够糊）。"
+    }
+  ]
+}
+{% endschema %}

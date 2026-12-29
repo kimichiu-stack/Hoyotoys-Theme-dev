@@ -1,0 +1,289 @@
+{%- doc -%}
+  Renders product cards for handles passed in the search query. Two callers use it:
+
+  1. `blog-tag-recommendations` — the article's block matches products by tag in the
+     browser and re-renders this section with the handles it found:
+       /search?q=tm|<tag>;<tag>@<handle>|<handle>&type=product&section_id=<this section>
+     A product is only drawn when its own tag list really contains one of the tags —
+     compared as handles, and tolerating the catalogue's own wording, so the article
+     tag "Nahida" also matches the product tag "Nahida Merch". Each card is stamped
+     with `data-tag-hits` (how many of the article's tags it carries) so the caller
+     can rank by it.
+
+  2. In-article product cards — the merchant writes
+     `<div class="article-product" data-handle="some-handle"></div>` in the post, and
+     assets/blog-post-enhance.js asks for those cards:
+       /search?q=apc|<handle>|<handle>&type=product&section_id=<this section>
+     Handles are used as given and each card is stamped with
+     `data-article-product-handle` so the caller can place it.
+
+  Why the search template: Shopify's Liquid cannot look products up by tag, and
+  `collections.all.products` is capped per page — the browser can search tags, and
+  the section rendering API only renders sections belonging to the requested page's
+  template. On a real search it stays silent: without a marker `search.terms` is an
+  ordinary query and nothing is rendered.
+
+  @example
+  {% render 'blog-tag-products-render' %}
+{%- enddoc -%}
+
+{% liquid
+  assign terms = search.terms
+  assign tag_marker = 'tm|'
+  assign card_marker = 'apc|'
+
+  assign render_cards = false
+  assign render_plain_cards = false
+  if terms != blank
+    if terms contains tag_marker
+      assign render_cards = true
+    elsif terms contains card_marker
+      assign render_plain_cards = true
+    endif
+  endif
+
+  # Payload A — tag match, used by the blog tag recommendations block:
+  #   tm|<tag>;<tag>@<handle>|<handle>
+  # The tags travel with the handles so the cards can be verified here: only
+  # products that really carry one of the tags are drawn, whatever the search
+  # index decided to return.
+  #
+  # Payload B — plain cards, used by the in-article product card snippet
+  # (`.article-product[data-handle]`):
+  #   apc|<handle>|<handle>
+  # Here the handles are trusted as given: the merchant typed them on purpose.
+  if render_plain_cards
+    assign handles = terms | remove_first: card_marker | split: '|'
+    assign wanted_tags = '' | split: ';'
+  else
+    assign payload = terms | remove_first: tag_marker
+    assign payload_parts = payload | split: '@'
+    assign wanted_tags = payload_parts[0] | split: ';'
+    assign handles = payload_parts[1] | split: '|'
+  endif
+
+  assign card_limit = section.settings.max_products
+%}
+
+{%- if render_cards and handles.size > 0 -%}
+  <div data-blog-tag-products-render>
+    {%- assign drawn = 0 -%}
+    {%- for handle in handles -%}
+      {%- if drawn >= card_limit -%}{%- break -%}{%- endif -%}
+      {%- assign card_product = all_products[handle] -%}
+      {%- if card_product != blank and card_product.id != blank -%}
+        {%- assign hits = 0 -%}
+        {%- assign matched_tags = '' -%}
+        {%- for wanted in wanted_tags -%}
+          {%- assign wanted_handle = wanted | handleize -%}
+          {%- assign matched = false -%}
+          {%- for product_tag in card_product.tags -%}
+            {%- assign product_handle = product_tag | handleize -%}
+            {%- if product_handle == wanted_handle -%}
+              {%- assign matched = true -%}
+            {%- else -%}
+              {%- comment -%}
+                Tolerate the store's own tag wording: the article says "Nahida",
+                the catalogue says "Nahida Merch". Either handle being a word
+                prefix of the other counts as the same tag.
+              {%- endcomment -%}
+              {%- assign shorter = wanted_handle -%}
+              {%- assign longer = product_handle -%}
+              {%- assign wanted_is_shorter = true -%}
+              {%- if wanted_handle.size > product_handle.size -%}
+                {%- assign shorter = product_handle -%}
+                {%- assign longer = wanted_handle -%}
+                {%- assign wanted_is_shorter = false -%}
+              {%- endif -%}
+              {%- if shorter.size >= 3 -%}
+                {%- assign prefix = longer | slice: 0, shorter.size -%}
+                {%- if prefix == shorter -%}
+                  {%- assign matched = true -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endif -%}
+            {%- if matched -%}
+              {%- assign hits = hits | plus: 1 -%}
+              {%- assign matched_tags = matched_tags | append: wanted | append: ';' -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+
+        {%- if hits > 0 -%}
+          {%- assign drawn = drawn | plus: 1 -%}
+          <div
+            class="resource-list__item"
+            data-tag-hits="{{ hits }}"
+            data-tag-matches="{{ matched_tags | escape }}"
+          >
+            {% content_for 'block',
+              type: '_product-card',
+              id: 'static-product-card',
+              closest.product: card_product
+            %}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- elsif render_plain_cards and handles.size > 0 -%}
+  <div data-article-product-cards>
+    {%- assign drawn = 0 -%}
+    {%- for handle in handles -%}
+      {%- if drawn >= card_limit -%}{%- break -%}{%- endif -%}
+      {%- assign card_product = all_products[handle] -%}
+      {%- if card_product != blank and card_product.id != blank -%}
+        {%- assign drawn = drawn | plus: 1 -%}
+        <div class="resource-list__item" data-article-product-handle="{{ handle | escape }}">
+          {% content_for 'block',
+            type: '_product-card',
+            id: 'static-product-card',
+            closest.product: card_product
+          %}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Blog tag products",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Helper section for the article block \"Blog related products\". It renders cards for product handles passed in the search query and stays invisible on normal searches — keep it in the search template."
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum products",
+      "min": 1,
+      "max": 24,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page"
+        },
+        {
+          "value": "full-width",
+          "label": "Full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Products per view (desktop)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Products per view (mobile)",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "columns_gap",
+      "label": "Gap between products",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "icons_style",
+      "label": "Arrows",
+      "options": [
+        {
+          "value": "arrow",
+          "label": "Arrows"
+        },
+        {
+          "value": "chevron",
+          "label": "Chevrons"
+        },
+        {
+          "value": "arrows_large",
+          "label": "Large arrows"
+        },
+        {
+          "value": "chevron_large",
+          "label": "Large chevrons"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "chevron"
+    },
+    {
+      "type": "select",
+      "id": "icons_shape",
+      "label": "Arrow background",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "circle",
+      "visible_if": "{{ section.settings.icons_style != 'none' }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog tag products (render)"
+    }
+  ]
+}
+{% endschema %}

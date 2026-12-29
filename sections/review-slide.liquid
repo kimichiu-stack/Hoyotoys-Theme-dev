@@ -1,0 +1,1077 @@
+{%- style -%}
+  .m-rs--{{ section.id }} {
+    padding-top: {{ section.settings.pt }}px;
+    padding-bottom: {{ section.settings.pb }}px;
+    background-color: {{ section.settings.bgClr }};
+    font-family: inherit;
+  }
+
+  /* 动态配置左右边距 */
+  .m-rs--{{ section.id }} .m-rs-container {
+    width: 100%;
+    margin: 0 auto;
+    padding-left: {{ section.settings.px_mobile }}px;
+    padding-right: {{ section.settings.px_mobile }}px;
+    box-sizing: border-box;
+  }
+
+  @media screen and (min-width: 750px) {
+    .m-rs--{{ section.id }} .m-rs-container {
+      max-width: {{ section.settings.max_width }}px;
+      padding-left: {{ section.settings.px_desktop }}px;
+      padding-right: {{ section.settings.px_desktop }}px;
+    }
+  }
+
+  /* ---------------- Header 排版 ---------------- */
+  .m-rs--{{ section.id }} .u-review-grid-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .m-rs--{{ section.id }} .u-review-grid-header {
+      flex-direction: row;
+      gap: 60px;
+      margin-bottom: 50px;
+    }
+  }
+
+  .m-rs--{{ section.id }} .u-review-grid-header-total {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .m-rs--{{ section.id }} .u-review-grid-header-total h3 {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+    margin: 0 0 10px 0;
+    color: #000;
+  }
+
+  .m-rs--{{ section.id }} .u-review-grid-header-total p {
+    font-size: 14px;
+    color: #555;
+    margin: 8px 0 0 0;
+  }
+
+  .m-rs--{{ section.id }} .u-review-grid-header-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .m-rs--{{ section.id }} .u-review-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #333;
+  }
+
+  .m-rs--{{ section.id }} .u-review-bar-star-label {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 24px;
+    font-weight: 500;
+  }
+
+  .m-rs--{{ section.id }} .u-review-bar-bg {
+    flex: 1;
+    height: 10px;
+    background-color: #e5e5e5;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .m-rs--{{ section.id }} .u-review-bar-fill {
+    height: 100%;
+    background-color: #e5a823;
+    border-radius: 5px;
+  }
+
+  .m-rs--{{ section.id }} .u-review-bar-count {
+    min-width: 24px;
+    text-align: right;
+    color: #666;
+  }
+
+  /* ---------------- 星级模式 (Trustpilot VS Normal) ---------------- */
+  .m-rs--{{ section.id }} .star-rating-normal {
+    color: {{ section.settings.stars_color | default: '#e5a823' }};
+    font-size: {{ section.settings.starsSize | default: 16 }}px;
+    letter-spacing: 1px;
+    display: inline-block;
+  }
+
+  .m-rs--{{ section.id }} .star-rating-trustpilot {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+  }
+
+  .m-rs--{{ section.id }} .tp-star-box {
+    width: {{ section.settings.starsSize | default: 18 }}px;
+    height: {{ section.settings.starsSize | default: 18 }}px;
+    background-color: {{ section.settings.tp_active_bg | default: '#00b67a' }};
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1px;
+  }
+
+  .m-rs--{{ section.id }} .tp-star-box.empty {
+    background-color: {{ section.settings.tp_bg | default: '#dddddd' }};
+  }
+
+  .m-rs--{{ section.id }} .tp-star-box svg {
+    width: 70%;
+    height: 70%;
+    fill: {{ section.settings.tp_color | default: '#ffffff' }};
+  }
+
+  /* 评论卡片样式 */
+  .m-rs--{{ section.id }} .m-rs-review {
+    background: #ffffff;
+    border: 1px solid #eaeaea;
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  @media screen and (min-width: 750px) {
+    .m-rs--{{ section.id }} .m-rs-review {
+      padding: 18px;
+      border-radius: 12px;
+    }
+  }
+
+  .m-rs--{{ section.id }} .m-rs-review.hidden-review {
+    display: none !important;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-reviewer-name {
+    font-size: {{ section.settings.mnameSize | default: 14 }}px;
+    font-weight: 700;
+    color: {{ section.settings.nameClr | default: '#000000' }};
+  }
+
+  @media screen and (min-width: 750px) {
+    .m-rs--{{ section.id }} .m-rsr-reviewer-name {
+      font-size: {{ section.settings.nameSize | default: 16 }}px;
+    }
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-header {
+    margin-bottom: 4px;
+    margin-top: 4px;
+  }
+
+  .m-rs--{{ section.id }} .u-reviews-grid-date {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 8px;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-text {
+    font-size: {{ section.settings.mtextSize | default: 13 }}px;
+    line-height: 1.4;
+    color: {{ section.settings.textClr | default: '#000000' }};
+    margin: 0;
+    word-break: break-word;
+  }
+
+  @media screen and (min-width: 750px) {
+    .m-rs--{{ section.id }} .m-rsr-text {
+      font-size: {{ section.settings.textSize | default: 15 }}px;
+      line-height: 1.5;
+    }
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-review-image {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .m-rs--{{ section.id }} .m-load-more-btn {
+    display: block;
+    margin: 30px auto 0;
+    padding: 10px 28px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+{%- endstyle -%}
+
+{%- comment -%} 星级渲染组件 {%- endcomment -%}
+{%- capture render_stars -%}
+  {%- assign star_val = star_rating_value | default: 5 | round -%}
+  {%- if section.settings.star_type == 'trustpilot' -%}
+    <div class="star-rating-trustpilot">
+      {%- for i in (1..5) -%}
+        <div class="tp-star-box{% if i > star_val %} empty{% endif %}">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </div>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <div class="star-rating-normal">
+      {%- for i in (1..star_val) -%}
+        {%- if i <= star_val -%}★{%- else -%}☆{%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+
+<section class="m-review-section m-rs--{{ section.id }}">
+  <div class="m-rs-container">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="u-review-grid-heading" data-align="{{ section.settings.heading_alignment | default: 'left' }}">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- comment -%} Header 区域 {%- endcomment -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'reviesheader' -%}
+        <div class="u-review-grid-header" {{ block.shopify_attributes }}>
+          <div class="u-review-grid-header-total">
+            {%- if block.settings.reviewheader != blank -%}
+              <h3 style="font-size: {{ block.settings.textsize }}px;">{{ block.settings.reviewheader }}</h3>
+            {%- endif -%}
+            
+            {%- assign star_rating_value = block.settings.stars_qty -%}
+            {{ render_stars }}
+
+            {%- if block.settings.totalreviews != blank -%}
+              <p style="font-size: {{ block.settings.trtextsize }}px;">{{ block.settings.totalreviews }}</p>
+            {%- endif -%}
+          </div>
+
+          <div class="u-review-grid-header-bars">
+            <div class="u-review-bar-row">
+              <span class="u-review-bar-star-label">5 <span style="font-size:10px; color:#e5a823;">★</span></span>
+              <div class="u-review-bar-bg"><div class="u-review-bar-fill" style="width: {{ block.settings.bar1 }}%;"></div></div>
+              <span class="u-review-bar-count">{{ block.settings.noofreviews1 }}</span>
+            </div>
+            <div class="u-review-bar-row">
+              <span class="u-review-bar-star-label">4 <span style="font-size:10px; color:#e5a823;">★</span></span>
+              <div class="u-review-bar-bg"><div class="u-review-bar-fill" style="width: {{ block.settings.bar2 }}%;"></div></div>
+              <span class="u-review-bar-count">{{ block.settings.noofreviews2 }}</span>
+            </div>
+            <div class="u-review-bar-row">
+              <span class="u-review-bar-star-label">3 <span style="font-size:10px; color:#e5a823;">★</span></span>
+              <div class="u-review-bar-bg"><div class="u-review-bar-fill" style="width: {{ block.settings.bar3 }}%;"></div></div>
+              <span class="u-review-bar-count">{{ block.settings.noofreviews3 }}</span>
+            </div>
+            <div class="u-review-bar-row">
+              <span class="u-review-bar-star-label">2 <span style="font-size:10px; color:#e5a823;">★</span></span>
+              <div class="u-review-bar-bg"><div class="u-review-bar-fill" style="width: {{ block.settings.bar4 }}%;"></div></div>
+              <span class="u-review-bar-count">{{ block.settings.noofreviews4 }}</span>
+            </div>
+            <div class="u-review-bar-row">
+              <span class="u-review-bar-star-label">1 <span style="font-size:10px; color:#e5a823;">★</span></span>
+              <div class="u-review-bar-bg"><div class="u-review-bar-fill" style="width: {{ block.settings.bar5 }}%;"></div></div>
+              <span class="u-review-bar-count">{{ block.settings.noofreviews5 }}</span>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- comment -%} 评论列表网格 {%- endcomment -%}
+    {%- assign review_counter = 0 -%}
+    <div
+      class="m-rs-carousel"
+      style="--per-view: {{ section.settings.per_view_desktop | default: 3 }}; --per-view-mobile: {{ section.settings.per_view_mobile | default: 12 | divided_by: 10.0 }};"
+    >
+      {%- if section.settings.show_arrows -%}
+        <button class="m-rs-arrow m-rs-arrow--prev" type="button" aria-label="Previous reviews">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12.5 3.5 6 10l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      {%- endif -%}
+      <div class="m-rs-reviews-grid" data-carousel-track>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'review' -%}
+          {%- assign review_counter = review_counter | plus: 1 -%}
+          <div class="m-rs-review" {{ block.shopify_attributes }}>
+            <div class="m-rsr-top">
+        <span class="m-rsr-avatar">{{ block.settings.reviewername | slice: 0 }}</span>
+        <div class="m-rsr-id">
+          <span class="m-rsr-reviewer-name">{{ block.settings.reviewername }}</span>
+          <div class="m-rsr-header">
+        {%- assign star_count = block.settings.stars_qty | default: 5 | round -%}
+        {%- if section.settings.star_type == 'trustpilot' -%}
+          {{ render_stars }}
+        {%- else -%}
+          <div class="star-rating-normal">{%- for i in (1..star_count) -%}★{%- endfor -%}</div>
+        {%- endif -%}
+      </div>
+        </div>
+      </div>
+
+            {%- if block.settings.date != blank -%}
+              <div class="u-reviews-grid-date">{{ block.settings.date }}</div>
+            {%- endif -%}
+
+            {%- if block.settings.revieweimage != blank -%}
+              <img class="m-rsr-review-image" src="{{ block.settings.revieweimage | image_url: width: 400 }}" alt="Review Image" loading="lazy">
+            {%- endif -%}
+
+            <p class="m-rsr-text">{{ block.settings.review }}</p>
+<span class="m-rsr-verified">Verified Purchase</span>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    
+      {%- if section.settings.show_arrows -%}
+        <button class="m-rs-arrow m-rs-arrow--next" type="button" aria-label="Next reviews">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7.5 3.5 14 10l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      {%- endif -%}
+      </div>
+    </div>
+
+    
+  
+</section>
+
+
+
+<script>
+  (function () {
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest ? event.target.closest('.m-rs-arrow') : null;
+      if (!button) return;
+      var carousel = button.closest('.m-rs-carousel');
+      var track = carousel && carousel.querySelector('[data-carousel-track]');
+      if (!track) return;
+      var dir = button.classList.contains('m-rs-arrow--prev') ? -1 : 1;
+      var step = Math.max(220, track.clientWidth * 0.9);
+      var atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+        var atStart = track.scrollLeft <= 8;
+        if (dir > 0 && atEnd) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+          return;
+        }
+        if (dir < 0 && atStart) {
+          track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+          return;
+        }
+        track.scrollBy({ left: dir * step, behavior: 'smooth' });
+    });
+  })();
+</script>
+
+{% stylesheet %}
+
+  /* ------------------------------------------------------------------
+     评论滑块(u-review-slider)样式 —— 唯一一处声明,只作用于本 section。
+     历史遗留的重复/冲突声明已全部移除。
+     ------------------------------------------------------------------ */
+  .m-rs--{{ section.id }} .m-rs-carousel {
+    position: relative;
+  }
+
+  /* 轨道:横向滚动 + 吸附 */
+  .m-rs--{{ section.id }} .m-rs-reviews-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding-block: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-reviews-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 卡片:等高、白底圆角、内部纵向 */
+  .m-rs--{{ section.id }} .m-rs-review {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 0 0 calc((100% - (var(--per-view, 3) - 1) * 16px) / var(--per-view, 3));
+    scroll-snap-align: start;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid rgb(0 0 0 / 0.06);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.05);
+  }
+
+  /* 顶部一行:头像在左,名字与星级在右 */
+  .m-rs--{{ section.id }} .m-rsr-top {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-id {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-avatar {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7cc3f7 0%, #56b0f2 45%, #2f86c8 100%);
+    color: #fff;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-reviewer-name {
+    align-self: flex-start;
+    text-align: left;
+    white-space: nowrap;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-header {
+    align-self: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .m-rs--{{ section.id }} .u-reviews-grid-date {
+    text-align: left;
+    font-size: 0.85em;
+    opacity: 0.65;
+  }
+
+  /* 正文吃掉剩余高度 → 徽章贴底 */
+  .m-rs--{{ section.id }} .m-rs-review > .m-rsr-text {
+    flex: 1 1 auto;
+    margin: 0;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-review-image {
+    align-self: flex-start;
+    border-radius: 8px;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-review > .m-rsr-verified {
+    align-self: flex-start;
+    margin-block-start: auto;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 0.8em;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-verified::before {
+    content: '✓ ';
+  }
+
+  /* 标题 */
+  .m-rs--{{ section.id }} .u-review-grid-heading {
+    margin: 0 0 20px;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+  }
+
+  .m-rs--{{ section.id }} .u-review-grid-heading[data-align='left'] {
+    text-align: left;
+  }
+
+  .m-rs--{{ section.id }} .u-review-grid-heading[data-align='center'] {
+    text-align: center;
+  }
+
+  .m-rs--{{ section.id }} .u-review-grid-heading[data-align='right'] {
+    text-align: right;
+  }
+
+  /* 箭头:桌面 42px / 手机 34px,贴评论块左右 */
+  .m-rs--{{ section.id }} .m-rs-carousel > .m-rs-arrow {
+    position: absolute;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
+    cursor: pointer;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-carousel > .m-rs-arrow--prev {
+    inset-inline-start: -16px;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-carousel > .m-rs-arrow--next {
+    inset-inline-end: -16px;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-carousel > .m-rs-arrow:hover {
+    background: #f5f5f5;
+  }
+
+  /* 手机端 */
+  @media screen and (max-width: 749px) {
+    .m-rs--{{ section.id }} .m-rs-review {
+      flex-basis: calc(100% / var(--per-view-mobile, 1.2));
+      padding: 16px;
+    }
+
+    .m-rs--{{ section.id }} .m-rsr-avatar {
+      width: 36px;
+      height: 36px;
+      font-size: 0.85em;
+    }
+
+    .m-rs--{{ section.id }} .m-rs-carousel > .m-rs-arrow {
+      width: 34px;
+      height: 34px;
+    }
+
+    .m-rs--{{ section.id }} .m-rs-carousel > .m-rs-arrow--prev {
+      inset-inline-start: 4px;
+    }
+
+    .m-rs--{{ section.id }} .m-rs-carousel > .m-rs-arrow--next {
+      inset-inline-end: 4px;
+    }
+  }
+
+  /* 轮播强制(桌面 4 / 手机 1.3): 压过原作者留下的网格声明 */
+  .m-rs--{{ section.id }} .m-rs-reviews-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    grid-template-columns: none !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-behavior: smooth !important;
+    padding-block: 4px;
+    scrollbar-width: none;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-reviews-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-review {
+    flex: 0 0 calc((100% - (var(--per-view, 4) - 1) * 16px) / var(--per-view, 4)) !important;
+    max-width: none !important;
+    scroll-snap-align: start;
+  }
+
+  @media screen and (max-width: 749px) {
+    .m-rs--{{ section.id }} .m-rs-review {
+      flex-basis: calc(100% / var(--per-view-mobile, 1.3)) !important;
+    }
+  }
+
+  /* 等高 + 徽章贴底(强制):压过原作者卡片样式里的高度/对齐声明 */
+  .m-rs--{{ section.id }} .m-rs-reviews-grid {
+    align-items: stretch !important;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-review {
+    align-self: stretch !important;
+    height: auto !important;
+    min-height: 100% !important;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-review > .m-rsr-text {
+    flex: 1 1 auto !important;
+    margin: 0 !important;
+  }
+
+  .m-rs--{{ section.id }} .m-rs-review > .m-rsr-verified {
+    margin-block-start: auto !important;
+    align-self: flex-start !important;
+  }
+
+  /* 名字+星级紧凑(与头像同高) */
+  .m-rs--{{ section.id }} .m-rsr-id {
+    gap: 5px !important;
+    justify-content: center !important;
+    line-height: 1.15 !important;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-reviewer-name {
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-header {
+    line-height: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .m-rs--{{ section.id }} .m-rsr-header > * {
+    margin: 0 !important;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Review Slide",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "per_view_desktop",
+      "label": "Cards per view (desktop)",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "per_view_mobile",
+      "label": "Cards per view (mobile, ×10)",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "info": "12 = 1.2 cards per view, so the next card peeks in."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show slider arrows",
+      "default": true
+    },
+    {
+      "type": "text_alignment",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "default": "left"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer Reviews"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Padding Settings"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max Container Width (Desktop)",
+      "min": 800,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "px_mobile",
+      "label": "Mobile Side Padding (Left/Right)",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "px_desktop",
+      "label": "Desktop Side Padding (Left/Right)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "pt",
+      "label": "Padding Top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "pb",
+      "label": "Padding Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_mobile",
+      "label": "Mobile Card Gap",
+      "min": 4,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_desktop",
+      "label": "Desktop Card Gap",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "bgClr",
+      "label": "Background Color",
+      "default": "#f8f9fa"
+    },
+    {
+      "type": "header",
+      "content": "Star Rating Mode"
+    },
+    {
+      "type": "select",
+      "id": "star_type",
+      "label": "Type",
+      "options": [
+        {
+          "value": "trustpilot",
+          "label": "Trustpilot"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        }
+      ],
+      "default": "trustpilot"
+    },
+    {
+      "type": "color",
+      "id": "tp_active_bg",
+      "label": "Active background",
+      "default": "#00B67A"
+    },
+    {
+      "type": "color",
+      "id": "tp_bg",
+      "label": "Background",
+      "default": "#DDDDDD"
+    },
+    {
+      "type": "color",
+      "id": "tp_color",
+      "label": "Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "stars_color",
+      "label": "Normal Stars Color",
+      "default": "#e5a823"
+    },
+    {
+      "type": "range",
+      "id": "starsSize",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Stars Size",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Reviewer Info Settings"
+    },
+    {
+      "type": "range",
+      "id": "nameSize",
+      "label": "Reviewer Name Size (Desktop)",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mnameSize",
+      "label": "Reviewer Name Size (Mobile)",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "nameClr",
+      "label": "Reviewer Name Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "textSize",
+      "label": "Review Text Size (Desktop)",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "mtextSize",
+      "label": "Review Text Size (Mobile)",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "color",
+      "id": "textClr",
+      "label": "Review Text Color",
+      "default": "#000000"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review Block",
+      "settings": [
+        {
+          "type": "range",
+          "id": "stars_qty",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Rating",
+          "default": 5
+        },
+        {
+          "type": "inline_richtext",
+          "id": "reviewername",
+          "label": "Reviewer Name",
+          "default": "Jane Doe"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "date",
+          "label": "Enter Date",
+          "default": "25-5-17"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "review",
+          "label": "Review Text",
+          "default": "This product is amazing!"
+        },
+        {
+          "type": "image_picker",
+          "id": "revieweimage",
+          "label": "Review Image"
+        }
+      ]
+    },
+    {
+      "type": "reviesheader",
+      "name": "Reviews Header",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "reviewheader",
+          "label": "Total Rating Header",
+          "default": "4.57"
+        },
+        {
+          "type": "range",
+          "id": "textsize",
+          "min": 20,
+          "max": 80,
+          "step": 2,
+          "label": "Text Size",
+          "default": 56
+        },
+        {
+          "type": "range",
+          "id": "stars_qty",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Header Stars",
+          "default": 5
+        },
+        {
+          "type": "inline_richtext",
+          "id": "totalreviews",
+          "label": "Total Reviews Text",
+          "default": "7 Reviews"
+        },
+        {
+          "type": "range",
+          "id": "trtextsize",
+          "min": 10,
+          "max": 30,
+          "step": 1,
+          "label": "Total Reviews Text Size",
+          "default": 14
+        },
+        {
+          "type": "header",
+          "content": "Bar Fill Percentage (%)"
+        },
+        {
+          "type": "range",
+          "id": "bar1",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "5 Stars Fill",
+          "default": 70
+        },
+        {
+          "type": "text",
+          "id": "noofreviews1",
+          "label": "5 Stars Count",
+          "default": "(4)"
+        },
+        {
+          "type": "range",
+          "id": "bar2",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "4 Stars Fill",
+          "default": 40
+        },
+        {
+          "type": "text",
+          "id": "noofreviews2",
+          "label": "4 Stars Count",
+          "default": "(3)"
+        },
+        {
+          "type": "range",
+          "id": "bar3",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "3 Stars Fill",
+          "default": 0
+        },
+        {
+          "type": "text",
+          "id": "noofreviews3",
+          "label": "3 Stars Count",
+          "default": "(0)"
+        },
+        {
+          "type": "range",
+          "id": "bar4",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "2 Stars Fill",
+          "default": 0
+        },
+        {
+          "type": "text",
+          "id": "noofreviews4",
+          "label": "2 Stars Count",
+          "default": "(0)"
+        },
+        {
+          "type": "range",
+          "id": "bar5",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "1 Star Fill",
+          "default": 0
+        },
+        {
+          "type": "text",
+          "id": "noofreviews5",
+          "label": "1 Star Count",
+          "default": "(0)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "HOYO U Reviews Grid",
+      "blocks": [
+        {
+          "type": "reviesheader"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -22,11 +22,35 @@
     fetchpriority="low"
   ></script>
 
+  <script
+    type="module"
+    src="{{ 'cart-drawer-addons.js' | asset_url }}"
+    fetchpriority="low"
+  ></script>
+
   {% capture empty_cart_drawer_content %}
     <div
       class="cart-drawer__content"
       aria-label="{{ 'accessibility.cart' | t }}"
     >
+      {%- comment -%}
+        Optional image above "Your cart is empty".
+        Picked in Theme settings → Cart drawer → Empty cart image.
+      {%- endcomment -%}
+      {%- if settings.cart_empty_image != blank -%}
+        <div class="cart-drawer__empty-media">
+          {{
+            settings.cart_empty_image
+            | image_url: width: 600
+            | image_tag:
+              loading: 'lazy',
+              widths: '240, 360, 480, 600',
+              sizes: '(min-width: 750px) 320px, 60vw',
+              style: 'display:block;width:100%;max-width:260px;height:auto;margin:0 auto 18px;border-radius:12px;',
+              alt: settings.cart_empty_image.alt | default: shop.name
+          }}
+        </div>
+      {%- endif -%}
       <h2
         class="theme-drawer__title h4"
         id="cart-drawer-heading"
@@ -111,6 +135,8 @@
                 class="cart-drawer__content"
                 aria-label="{{ 'accessibility.cart' | t }}"
               >
+                {% render 'cart-goal-bar' %}
+
                 <scroll-hint class="cart-drawer__items">
                   {% render 'cart-products', context: 'drawer' %}
                 </scroll-hint>

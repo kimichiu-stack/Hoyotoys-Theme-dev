@@ -1,89 +1,746 @@
 {
   "sections": {
-    "hero_jVaWmY": {
-      "type": "hero",
+    "hoyo_comic_hero_main": {
+      "type": "hoyo-comic-hero",
+      "settings": {
+        "badge_text": "NEW DROP",
+        "heading": "HOYO TOYS",
+        "heading_highlight": "ANIME MERCH",
+        "subheading": "Officially licensed merchandise from Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and more.",
+        "primary_label": "SHOP NOW",
+        "primary_link": "\/collections\/all",
+        "secondary_label": "VIEW SERIES",
+        "secondary_link": "\/collections",
+        "bubble_text": "Official licensed merch · Free shipping over $69.99",
+        "image": "shopify:\/\/shop_images\/Genshin_Impact_Aurora_Party_Series_Merchandise_Moible.png",
+        "image_caption": "Aurora Party Series",
+        "image_badge_text": "LIMITED",
+        "image_link": "\/collections\/genshin-impact-merchandise",
+        "accessibility_label": "Featured campaign",
+        "image_2": "shopify:\/\/shop_images\/Honkai_Star_Rail_Straight_Fire_Unreal_Banger_Sparkle_Sparxie_Series_Merchandise.png",
+        "caption_2": "Sparkle Series",
+        "badge_2": "NEW",
+        "link_2": "\/collections\/honkai-star-rail-merchandise",
+        "image_3": "shopify:\/\/shop_images\/Zenless_Zone_Zero_Merchandise_-_HoYo_Toys_-_M.png",
+        "caption_3": "Zenless Zone Zero",
+        "badge_3": "HOT",
+        "link_3": "\/collections\/zenless-zone-zero-merchandise"
+      }
+    },
+    "hoyo_advantages_main": {
+      "type": "hoyo-advantages",
       "blocks": {
-        "text_YLPk4p": {
-          "type": "text",
-          "name": "t:names.heading",
+        "adv_1": {
+          "type": "advantage",
           "settings": {
-            "text": "<p>Browse our latest products<\/p>",
-            "text_color": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
+            "icon": "✓",
+            "title": "Official Only",
+            "description": "100% officially licensed merchandise",
+            "link": ""
+          }
+        },
+        "adv_2": {
+          "type": "advantage",
+          "settings": {
+            "icon": "★",
+            "title": "Drop First",
+            "description": "First access to new releases and pre-orders",
+            "link": ""
+          }
+        },
+        "adv_3": {
+          "type": "advantage",
+          "settings": {
+            "icon": "♥",
+            "title": "Free Shipping",
+            "description": "Free shipping on orders over $69.99",
+            "link": ""
+          }
+        },
+        "adv_4": {
+          "type": "advantage",
+          "settings": {
+            "icon": "✦",
+            "title": "30-Day Guarantee",
+            "description": "30-day money-back guarantee",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "adv_1",
+        "adv_2",
+        "adv_3",
+        "adv_4"
+      ],
+      "settings": {
+        "heading": "",
+        "columns": 4,
+        "accessibility_label": "Store benefits"
+      }
+    },
+    "custom_pop_carousel_8zmpMe": {
+      "type": "custom-pop-carousel",
+      "blocks": {
+        "series_Rjc47k": {
+          "type": "series",
+          "settings": {
+            "title": "TOP PICKS"
+          },
+          "blocks": {
+            "series_product_rCwP9D": {
+              "type": "series-product",
+              "settings": {
+                "product": "official-nangong-yu-nendoroid-figure",
+                "title": "Nangong Yu Nendoroid Figure",
+                "badge": "1\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_ARg8L9": {
+              "type": "series-product",
+              "settings": {
+                "product": "official-ellen-joe-daily-housekeeping-figure",
+                "title": "Ellen Joe Daily Housekeeping Ver. 1\/8 Scale Figure",
+                "badge": "2\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_rj3aT9": {
+              "type": "series-product",
+              "settings": {
+                "product": "official-nahida-nendoroid-figure",
+                "title": "Nahida Nendoroid Figure Lesser Lord Kusanali",
+                "badge": "3\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_L4Ahqi": {
+              "type": "series-product",
+              "settings": {
+                "product": "official-honkai-star-rail-dan-heng-1-8-figure-express-travel-notes-ver",
+                "title": "Dan Heng Express Travel Notes Ver. 1\/8 Figure",
+                "badge": "4\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_6eR4nR": {
+              "type": "series-product",
+              "settings": {
+                "product": "lohen-action-figure-doll",
+                "title": "Lohen 1\/12 Scale Action Figure Doll",
+                "badge": "5\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_P4dxMV": {
+              "type": "series-product",
+              "settings": {
+                "product": "honkai-star-rail-aventurine-waveflair-1-7-figure",
+                "title": "Aventurine Waveflair 1\/7 Figure",
+                "badge": "6\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_FgCtQz": {
+              "type": "series-product",
+              "settings": {
+                "product": "yae-miko-resplendent-feast-figure",
+                "title": "Yae Miko Resplendent Feast Ver. 1\/8 Scale Figure",
+                "badge": "7\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_PyEpfx": {
+              "type": "series-product",
+              "settings": {
+                "product": "hsr-firefly-spring-missive-ver-nendoroid-doll-action-figure",
+                "title": "Firefly Spring Missive Ver. Nendoroid Doll",
+                "badge": "8\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_ExDJ9i": {
+              "type": "series-product",
+              "settings": {
+                "product": "sandrone-mirrored-analysis-figure",
+                "title": "Sandrone Mirrored Analysis Ver. 1\/8 Scale Figure",
+                "badge": "9\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_6emMze": {
+              "type": "series-product",
+              "settings": {
+                "product": "zzz-yixuan-trails-of-ink-1-8-figure",
+                "title": "Yixuan Trails of Ink 1\/8 Figure",
+                "badge": "10\/10",
+                "cta_label": "",
+                "link": ""
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "series_product_rCwP9D",
+            "series_product_ARg8L9",
+            "series_product_rj3aT9",
+            "series_product_L4Ahqi",
+            "series_product_6eR4nR",
+            "series_product_P4dxMV",
+            "series_product_FgCtQz",
+            "series_product_PyEpfx",
+            "series_product_ExDJ9i",
+            "series_product_6emMze"
+          ]
+        },
+        "series_yqArnU": {
+          "type": "series",
+          "disabled": true,
+          "settings": {
+            "title": "AAA"
+          },
+          "blocks": {
+            "series_product_QTXcLA": {
+              "type": "series-product",
+              "settings": {
+                "product": "official-zzz-to-delulus-support-gift-box",
+                "title": "",
+                "badge": "",
+                "cta_label": "VIEW MORE",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_7jHbdn": {
+              "type": "series-product",
+              "settings": {
+                "product": "official-columbina-night-light-music-box-gift-set",
+                "title": "",
+                "badge": "",
+                "cta_label": "VIEW MORE",
+                "link": ""
+              },
+              "blocks": {}
+            },
+            "series_product_JVDDMG": {
+              "type": "series-product",
+              "settings": {
+                "product": "official-alhaitham-impression-tumbler-gift-set",
+                "title": "",
+                "badge": "",
+                "cta_label": "VIEW MORE",
+                "link": ""
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "series_product_QTXcLA",
+            "series_product_7jHbdn",
+            "series_product_JVDDMG"
+          ]
+        }
+      },
+      "block_order": [
+        "series_Rjc47k",
+        "series_yqArnU"
+      ],
+      "name": "系列轮播（毛玻璃背景）",
+      "settings": {
+        "heading": "Popular Figures",
+        "show_tabs": true,
+        "tab_font_size": 18,
+        "tab_color": "",
+        "tab_color_active": "",
+        "tab_bar_color": "{{ settings.color_palette.color2 }}",
+        "tab_border_color": "",
+        "show_bg": true,
+        "bg_on_desktop": false,
+        "blur_amount": 40,
+        "bg_opacity": 70,
+        "bg_fade": 500,
+        "mask_color": "#000000",
+        "mask_opacity": 35,
+        "text_color": "#ffffff",
+        "card_width": 250,
+        "media_ratio": "3 \/ 4",
+        "per_view_desktop": "3",
+        "center_boost": 8,
+        "caption_align": "center",
+        "card_gap": 16,
+        "card_radius": 12,
+        "full_bleed": true,
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
+    },
+    "product_list_PyjagJ": {
+      "type": "product-list",
+      "blocks": {
+        "button_JYTHzn": {
+          "type": "button",
+          "name": "t:names.button",
+          "settings": {
+            "label": "View All",
+            "link": "{{ closest.collection.url }}",
+            "open_in_new_tab": false,
+            "style_class": "button",
+            "custom_button_background": "{{ settings.color_palette.foreground }}",
+            "custom_button_text": "{{ settings.color_palette.background }}",
+            "custom_button_border": "{{ settings.color_palette.background }}",
+            "link_text_color": "",
+            "width": "custom",
+            "custom_width": 15,
+            "width_mobile": "custom",
+            "custom_width_mobile": 50
+          },
+          "blocks": {}
+        },
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "center",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 15,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
             "padding-inline-end": 0
           },
-          "blocks": {}
-        },
-        "button_H9gpTf": {
-          "type": "button",
-          "name": "t:names.button",
-          "settings": {
-            "label": "Shop all",
-            "link": "shopify:\/\/collections\/all",
-            "open_in_new_tab": false,
-            "style_class": "button-custom",
-            "custom_button_background": "rgba(0,0,0,0)",
-            "custom_button_text": "{{ settings.color_palette.background }}",
-            "custom_button_border": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "custom_width": 100,
-            "width_mobile": "fit-content",
-            "custom_width_mobile": 100
+          "blocks": {
+            "product_list_text_xjcENb": {
+              "type": "_product-list-text",
+              "name": "t:names.collection_title",
+              "settings": {
+                "text": "<h2>{{ closest.collection.title }}<\/h2>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-accent--family)",
+                "font_size": "1.5rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "product_list_button_ijYxEL": {
+              "type": "_product-list-button",
+              "name": "t:names.product_list_button",
+              "disabled": true,
+              "settings": {
+                "label": "View all",
+                "open_in_new_tab": false,
+                "style_class": "button-secondary",
+                "custom_button_background": "{{ settings.color_palette.foreground }}",
+                "custom_button_text": "{{ settings.color_palette.background }}",
+                "custom_button_border": "{{ settings.color_palette.background }}",
+                "link_text_color": "",
+                "width": "fit-content",
+                "custom_width": 13,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100
+              },
+              "blocks": {}
+            }
           },
-          "blocks": {}
+          "block_order": [
+            "product_list_text_xjcENb",
+            "product_list_button_ijYxEL"
+          ]
+        },
+        "static-product-card": {
+          "type": "_product-card",
+          "name": "t:names.product_card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 10,
+            "background_color": "",
+            "border": "solid",
+            "border_width": 1,
+            "border_opacity": 20,
+            "border_color": "#ececec",
+            "border_radius": 10,
+            "padding-block-start": 0,
+            "padding-block-end": 16,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product_card_gallery_Cne8YH": {
+              "type": "_product-card-gallery",
+              "name": "t:names.product_card_media",
+              "settings": {
+                "image_ratio": "adapt",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 2,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "text_nKjfaJ": {
+              "type": "text",
+              "name": "产品标题",
+              "settings": {
+                "text": "<h3>{{ closest.product.title }}<\/h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "h5",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 10,
+                "padding-inline-end": 10
+              },
+              "blocks": {}
+            },
+            "price_HHmD9B": {
+              "type": "price",
+              "name": "t:names.product_price",
+              "settings": {
+                "show_sale_price_first": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "h4",
+                "width": "fit-content",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 10,
+                "padding-inline-end": 10
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "product_card_gallery_Cne8YH",
+            "text_nKjfaJ",
+            "price_HHmD9B"
+          ]
         }
       },
       "block_order": [
-        "text_YLPk4p",
-        "button_H9gpTf"
+        "button_JYTHzn"
       ],
-      "name": "t:names.hero",
+      "name": "t:names.products_carousel",
       "settings": {
-        "media_type_1": "image",
-        "media_type_2": "image",
-        "stack_media_on_mobile": false,
-        "custom_mobile_media": false,
-        "media_type_1_mobile": "image",
-        "media_type_2_mobile": "image",
-        "open_in_new_tab": false,
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "space-between",
-        "vertical_alignment": "flex-end",
-        "align_baseline": true,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 24,
+        "collection": "genshin-impact-merchandise",
+        "layout_type": "grid",
+        "carousel_on_mobile": false,
+        "max_products": 10,
+        "columns": 5,
+        "mobile_columns": "2",
+        "mobile_card_size": "60cqw",
+        "columns_gap": 15,
+        "rows_gap": 24,
+        "icons_style": "chevron",
+        "icons_shape": "square",
         "section_width": "page-width",
-        "section_height": "medium",
-        "section_height_custom": 50,
-        "background_color": "rgba(0,0,0,0)",
-        "toggle_overlay": true,
-        "overlay_color": "#12121266",
-        "overlay_style": "solid",
-        "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
-        "padding-block-start": 100,
-        "padding-block-end": 72
+        "horizontal_alignment": "center",
+        "gap": 20,
+        "background_color": "",
+        "padding-block-start": 48,
+        "padding-block-end": 48
       }
     },
-    "product_list_fa6P9H": {
+    "product_list_ixEeF7": {
+      "type": "product-list",
+      "blocks": {
+        "button_bXWY7G": {
+          "type": "button",
+          "name": "t:names.button",
+          "disabled": true,
+          "settings": {
+            "label": "View All",
+            "link": "{{ closest.collection.url }}",
+            "open_in_new_tab": false,
+            "style_class": "button",
+            "custom_button_background": "{{ settings.color_palette.foreground }}",
+            "custom_button_text": "{{ settings.color_palette.background }}",
+            "custom_button_border": "{{ settings.color_palette.background }}",
+            "link_text_color": "",
+            "width": "custom",
+            "custom_width": 15,
+            "width_mobile": "custom",
+            "custom_width_mobile": 50
+          },
+          "blocks": {}
+        },
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 15,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product_list_text_YXQ7TU": {
+              "type": "_product-list-text",
+              "name": "t:names.collection_title",
+              "settings": {
+                "text": "<h2>{{ closest.collection.title }}<\/h2>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-accent--family)",
+                "font_size": "1.5rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "product_list_button_rt4X67": {
+              "type": "_product-list-button",
+              "name": "t:names.product_list_button",
+              "settings": {
+                "label": "View All",
+                "open_in_new_tab": false,
+                "style_class": "button-unstyled",
+                "custom_button_background": "{{ settings.color_palette.foreground }}",
+                "custom_button_text": "{{ settings.color_palette.background }}",
+                "custom_button_border": "{{ settings.color_palette.background }}",
+                "link_text_color": "",
+                "width": "fit-content",
+                "custom_width": 13,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "product_list_text_YXQ7TU",
+            "product_list_button_rt4X67"
+          ]
+        },
+        "static-product-card": {
+          "type": "_product-card",
+          "name": "t:names.product_card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 10,
+            "background_color": "",
+            "border": "solid",
+            "border_width": 1,
+            "border_opacity": 20,
+            "border_color": "#ececec",
+            "border_radius": 10,
+            "padding-block-start": 0,
+            "padding-block-end": 16,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product_card_gallery_p8NxNx": {
+              "type": "_product-card-gallery",
+              "name": "t:names.product_card_media",
+              "settings": {
+                "image_ratio": "adapt",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 2,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "text_xmNk7m": {
+              "type": "text",
+              "name": "产品标题",
+              "settings": {
+                "text": "<h3>{{ closest.product.title }}<\/h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "h5",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 10,
+                "padding-inline-end": 10
+              },
+              "blocks": {}
+            },
+            "price_gHUVce": {
+              "type": "price",
+              "name": "t:names.product_price",
+              "settings": {
+                "show_sale_price_first": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "h4",
+                "width": "fit-content",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 10,
+                "padding-inline-end": 10
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "product_card_gallery_p8NxNx",
+            "text_xmNk7m",
+            "price_gHUVce"
+          ]
+        }
+      },
+      "block_order": [
+        "button_bXWY7G"
+      ],
+      "custom_css": [],
+      "name": "t:names.products_carousel",
+      "settings": {
+        "collection": "honkai-star-rail-merchandise",
+        "layout_type": "grid",
+        "carousel_on_mobile": true,
+        "max_products": 15,
+        "columns": 5,
+        "mobile_columns": "2",
+        "mobile_card_size": "60cqw",
+        "columns_gap": 15,
+        "rows_gap": 24,
+        "icons_style": "chevron",
+        "icons_shape": "circle",
+        "section_width": "page-width",
+        "horizontal_alignment": "flex-start",
+        "gap": 20,
+        "background_color": "",
+        "padding-block-start": 48,
+        "padding-block-end": 48
+      }
+    },
+    "product_list_MhCMGB": {
       "type": "product-list",
       "blocks": {
         "static-header": {
@@ -106,11 +763,13 @@
             "height": "fit",
             "custom_height": 100,
             "background_media": "none",
+            "background_color": "",
             "video_position": "cover",
             "background_image_position": "cover",
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
@@ -118,20 +777,22 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "product_list_text_YFtzcL": {
+            "product_list_text_33qhWz": {
               "type": "_product-list-text",
               "name": "t:names.collection_title",
               "settings": {
-                "text": "<h3>{{ closest.collection.title }}<\/h3>",
+                "text": "<h2>{{ closest.collection.title }}<\/h2>",
                 "width": "fit-content",
                 "max_width": "normal",
                 "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
+                "type_preset": "custom",
+                "font": "var(--font-accent--family)",
+                "font_size": "1.5rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
+                "text_color": "",
                 "background": false,
                 "background_color": "#00000026",
                 "corner_radius": 0,
@@ -142,15 +803,19 @@
               },
               "blocks": {}
             },
-            "product_list_button_MWeP9V": {
+            "product_list_button_VPbNde": {
               "type": "_product-list-button",
               "name": "t:names.product_list_button",
               "settings": {
-                "label": "View all",
+                "label": "View All",
                 "open_in_new_tab": false,
-                "style_class": "link",
+                "style_class": "button-unstyled",
+                "custom_button_background": "{{ settings.color_palette.foreground }}",
+                "custom_button_text": "{{ settings.color_palette.background }}",
+                "custom_button_border": "{{ settings.color_palette.background }}",
+                "link_text_color": "",
                 "width": "fit-content",
-                "custom_width": 100,
+                "custom_width": 13,
                 "width_mobile": "fit-content",
                 "custom_width_mobile": 100
               },
@@ -158,8 +823,8 @@
             }
           },
           "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
+            "product_list_text_33qhWz",
+            "product_list_button_VPbNde"
           ]
         },
         "static-product-card": {
@@ -167,18 +832,20 @@
           "name": "t:names.product_card",
           "static": true,
           "settings": {
-            "product_card_gap": 4,
-            "border": "none",
+            "product_card_gap": 10,
+            "background_color": "",
+            "border": "solid",
             "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
+            "border_opacity": 20,
+            "border_color": "#ececec",
+            "border_radius": 10,
             "padding-block-start": 0,
-            "padding-block-end": 0,
+            "padding-block-end": 16,
             "padding-inline-start": 0,
             "padding-inline-end": 0
           },
           "blocks": {
-            "product_card_gallery_677WP3": {
+            "product_card_gallery_P9g4xz": {
               "type": "_product-card-gallery",
               "name": "t:names.product_card_media",
               "settings": {
@@ -186,7 +853,8 @@
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
-                "border_radius": 0,
+                "border_color": "",
+                "border_radius": 2,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -194,13 +862,598 @@
               },
               "blocks": {}
             },
-            "product_title_YXxMTj": {
-              "type": "product-title",
-              "name": "t:names.product_title",
+            "text_TEqLXN": {
+              "type": "text",
+              "name": "产品标题",
               "settings": {
+                "text": "<h3>{{ closest.product.title }}<\/h3>",
                 "width": "100%",
-                "max_width": "normal",
+                "max_width": "none",
                 "alignment": "left",
+                "type_preset": "h5",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 10,
+                "padding-inline-end": 10
+              },
+              "blocks": {}
+            },
+            "price_WEbYFk": {
+              "type": "price",
+              "name": "t:names.product_price",
+              "settings": {
+                "show_sale_price_first": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "h4",
+                "width": "fit-content",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 10,
+                "padding-inline-end": 10
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "product_card_gallery_P9g4xz",
+            "text_TEqLXN",
+            "price_WEbYFk"
+          ]
+        }
+      },
+      "name": "t:names.products_carousel",
+      "settings": {
+        "collection": "zenless-zone-zero-merchandise",
+        "layout_type": "grid",
+        "carousel_on_mobile": true,
+        "max_products": 15,
+        "columns": 5,
+        "mobile_columns": "2",
+        "mobile_card_size": "60cqw",
+        "columns_gap": 15,
+        "rows_gap": 24,
+        "icons_style": "chevron",
+        "icons_shape": "circle",
+        "section_width": "page-width",
+        "horizontal_alignment": "flex-start",
+        "gap": 20,
+        "background_color": "",
+        "padding-block-start": 48,
+        "padding-block-end": 48
+      }
+    },
+    "17884618605e2b9abb": {
+      "type": "_blocks",
+      "blocks": {
+        "judge_me_reviews_cards_carousel_6VixDN": {
+          "type": "shopify:\/\/apps\/judge-me-reviews\/blocks\/cards_carousel\/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "show_sample_reviews": true,
+            "reviews_selection": "all",
+            "products": [],
+            "filter_pinned": false,
+            "filter_featured": false,
+            "filter_custom_tags": "",
+            "star_rating": "all",
+            "show_review_media": true,
+            "display_order": "media_first",
+            "no_image_fallback": "review_text_only",
+            "max_reviews": 20,
+            "review_length": "large",
+            "text_size": "medium",
+            "image_ratio": "0.75",
+            "reviews_shown": 3,
+            "show_reviewer_name": true,
+            "show_product_name": true,
+            "hide_arrows_mobile": true,
+            "arrows_position": "sides",
+            "max_width": 1200,
+            "corner_styling": "soft",
+            "header_text_color": "#000000",
+            "text_color": "#000000",
+            "card_color": "#f9f9f9",
+            "stars_color": "",
+            "arrows_color": "#000000",
+            "transition_speed": 5,
+            "header_text": "Customers are saying",
+            "show_average_rating": true,
+            "rating_display": "show_nothing"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_cards_carousel_6VixDN"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "hoyo_series_wall_main": {
+      "type": "hoyo-series-wall",
+      "blocks": {
+        "s_gi": {
+          "type": "series",
+          "settings": {
+            "name": "Genshin Impact",
+            "code": "GI",
+            "tag": "",
+            "badge": "",
+            "link": "\/collections\/genshin-impact-merchandise"
+          }
+        },
+        "s_hsr": {
+          "type": "series",
+          "settings": {
+            "name": "Honkai: Star Rail",
+            "code": "HSR",
+            "tag": "",
+            "badge": "",
+            "link": "\/collections\/honkai-star-rail-merchandise"
+          }
+        },
+        "s_zzz": {
+          "type": "series",
+          "settings": {
+            "name": "Zenless Zone Zero",
+            "code": "ZZZ",
+            "tag": "",
+            "badge": "",
+            "link": "\/collections\/zenless-zone-zero-merchandise"
+          }
+        },
+        "s_hi3": {
+          "type": "series",
+          "settings": {
+            "name": "Honkai Impact 3rd",
+            "code": "HI3",
+            "tag": "",
+            "badge": "",
+            "link": "\/collections\/honkai-impact-3rd-merchandise"
+          }
+        },
+        "s_pp": {
+          "type": "series",
+          "settings": {
+            "name": "Petit Planet",
+            "code": "PP",
+            "tag": "",
+            "badge": "",
+            "link": "\/collections\/petit-planet-merchandise"
+          }
+        }
+      },
+      "block_order": [
+        "s_gi",
+        "s_hsr",
+        "s_zzz",
+        "s_hi3",
+        "s_pp"
+      ],
+      "settings": {
+        "heading": "Series",
+        "subheading": "Officially licensed merchandise from your favorite game worlds.",
+        "view_all_label": "VIEW ALL SERIES",
+        "view_all_link": "\/collections",
+        "columns": 5
+      }
+    },
+    "review_slide_atxywg": {
+      "type": "review-slide",
+      "blocks": {
+        "reviesheader_NbVCgK": {
+          "type": "reviesheader",
+          "disabled": true,
+          "settings": {
+            "reviewheader": "4.7",
+            "textsize": 56,
+            "stars_qty": 5,
+            "totalreviews": "593 Reviews",
+            "trtextsize": 14,
+            "bar1": 70,
+            "noofreviews1": "(4)",
+            "bar2": 40,
+            "noofreviews2": "(3)",
+            "bar3": 0,
+            "noofreviews3": "(0)",
+            "bar4": 0,
+            "noofreviews4": "(0)",
+            "bar5": 0,
+            "noofreviews5": "(0)"
+          }
+        },
+        "review_XQybay": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Justin Kwan",
+            "date": "",
+            "review": "Came earlier than expected, great packaging and freebies!&nbsp;"
+          }
+        },
+        "review_8kKKDr": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Mowen Lucero",
+            "date": "",
+            "review": "Love the bracelet. Wonderful customer service was able to help get me the bracelet I wanted. Came in a decent time frame.&nbsp;"
+          }
+        },
+        "review_Rfp6VE": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "András József Tóth",
+            "date": "",
+            "review": "High-quality, authentic cards at better prices than similar online stores. The rarer cards come in protective sleeves, which is why they tend to stick together. It is worth watching a few videos and considering the pull rates before buying, so you won't be disappointed. I was completely satisfied.&nbsp;"
+          }
+        },
+        "review_8itjAF": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Rei Hoshi",
+            "date": "",
+            "review": "I got the Inazuma Pyro vision for my birthday as shown in the picture I absolutely love it! The quality is nice, it’s really pretty and if you don’t want it for a keychain it makes a good pendant too!&nbsp;"
+          }
+        },
+        "review_zKiExq": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Louane",
+            "date": "",
+            "review": "Adorable plushies !! they came rather quickly and me and my friend are both really happy with them !! No regret on this order (⁠◕⁠ᴗ⁠◕⁠✿⁠)(⁠◠⁠‿⁠・⁠)⁠—⁠☆&nbsp;"
+          }
+        },
+        "review_AtyQzR": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Argem Matanguihan",
+            "date": "",
+            "review": "He’s very cute and hand sized! Comes looking exactly like the pictures (minus the blush, but that’s an easy fix with some makeup). His hat is detachable, but it doesn’t come off unless you have him bouncing around in a crossbody bag. Adorable plush&nbsp;"
+          }
+        },
+        "review_n4HGmq": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 4,
+            "reviewername": "Kaeden Y.",
+            "date": "",
+            "review": "I was expecting better quality, but I’m still happy with what I got. It’s a good size and a nice weight, and it’s so cool when it lights up!"
+          }
+        },
+        "review_M67Yg7": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Christin A.",
+            "date": "",
+            "review": "Quality is great, Freebies are super cute, shipping was fast and cheap and i will definitly order again 🥰&nbsp;"
+          }
+        },
+        "review_8AUf3K": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Rigoova9alica",
+            "date": "",
+            "review": "He’s wonderful, just as expected, according to the description and pictures. A great study buddy if I may. It’s been a pleasant shopping experience.&nbsp;"
+          }
+        },
+        "review_JAG8DU": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Juanfe0709",
+            "date": "",
+            "review": "It’s a bit thin, so it bends easily, but you’ll probably keep it in a book anyway, so it’s fine."
+          }
+        },
+        "review_UCdntA": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 4,
+            "reviewername": "Jehiel.naidoo",
+            "date": "",
+            "review": "It arrived within the estimated delivery period, and even though the packaging was a little messed up, the mat was in perfect condition and I’ve been loving using it. It’s good quality and looks great!&nbsp;"
+          }
+        },
+        "review_pQCCA8": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 4,
+            "reviewername": "Swecorp9",
+            "date": "",
+            "review": "I feel like the package tracking could have been better. Woke up with the package outside my door after seeing no hint of it being so close when looking the day before&nbsp;"
+          }
+        },
+        "review_A6VGQt": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Suzann O.",
+            "date": "",
+            "review": "Daughter loves it. Arrived within 10 days to UK. Packaged well. Good size. Excellent condition and quality. Was actually suprised!&nbsp;"
+          }
+        },
+        "review_FgH4md": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Jerlannlatag",
+            "date": "",
+            "review": "My friend greatly loves the gifts he received. Thank you for the product.&nbsp;"
+          }
+        },
+        "review_kgVgUE": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Christina",
+            "date": "",
+            "review": "They all arrived super quick, the packaging was cute and the visions were all as described. Perfect service and products!&nbsp;"
+          }
+        },
+        "review_r69ADe": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Emilie Ledoussal",
+            "date": "",
+            "review": "Very cute ! I took the Baizhu one, and he’s such a cutie&nbsp;"
+          }
+        },
+        "review_6gBmAY": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Earl Graham",
+            "date": "",
+            "review": "Very high quality, and came in good condition.I am a bit worried about how durable they are, have been hesitant to wear it&nbsp;"
+          }
+        },
+        "review_ByNUQ8": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Eesin69",
+            "date": "",
+            "review": "Ordered a Wanderer one for me, and a Xiao one for a friend. They’re beautiful, exactly like in the pictures, would very much recommend! A pleasant shopping experience.&nbsp;"
+          }
+        },
+        "review_zgRUfW": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 4,
+            "reviewername": "Caramel Craze",
+            "date": "",
+            "review": "Shipping took quite a long time but nonetheless I am happy with my haitham.&nbsp;"
+          }
+        },
+        "review_eBJi8K": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Luka Wiell",
+            "date": "",
+            "review": "By far my favorite of all the thing I have bought. amazing quality and very pretty and has nice lighting&nbsp;"
+          }
+        },
+        "review_7jzNbN": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 4,
+            "reviewername": "Nathan",
+            "date": "",
+            "review": "Product was great. Slightly disappointed with the tracking info provided with the insured delivery, it didn’t work very well. On the plus side everything was delivered very quickly.&nbsp;"
+          }
+        },
+        "review_WLeYxq": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Keogh2204",
+            "date": "",
+            "review": "Second time still satisfied :3&nbsp;"
+          }
+        },
+        "review_EBmgUd": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Hana.Vejrostova",
+            "date": "",
+            "review": "Very beautiful! It looks very classy and elegant. I already have one on my handbag.👜 I’m very satisfied with the material and quality of the product.I can already tell that my friend will like the other one. I recommend with 5\/5 stars⭐️. The price was also good."
+          }
+        },
+        "review_JEBVDh": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 4,
+            "reviewername": "Alyssa Nagel",
+            "date": "",
+            "review": "It came in kind of sticky and out of the assumed package. Overall satisfied with my purchase!&nbsp;"
+          }
+        },
+        "review_Q9edGE": {
+          "type": "review",
+          "settings": {
+            "stars_qty": 5,
+            "reviewername": "Luke Sterling",
+            "date": "",
+            "review": "Although shipping could of been faster the product is super cute and easy to use! Really good for the price as well.&nbsp;"
+          }
+        }
+      },
+      "block_order": [
+        "reviesheader_NbVCgK",
+        "review_XQybay",
+        "review_8kKKDr",
+        "review_Rfp6VE",
+        "review_8itjAF",
+        "review_zKiExq",
+        "review_AtyQzR",
+        "review_n4HGmq",
+        "review_M67Yg7",
+        "review_8AUf3K",
+        "review_JAG8DU",
+        "review_UCdntA",
+        "review_pQCCA8",
+        "review_A6VGQt",
+        "review_FgH4md",
+        "review_kgVgUE",
+        "review_r69ADe",
+        "review_6gBmAY",
+        "review_ByNUQ8",
+        "review_zgRUfW",
+        "review_eBJi8K",
+        "review_7jzNbN",
+        "review_WLeYxq",
+        "review_EBmgUd",
+        "review_JEBVDh",
+        "review_Q9edGE"
+      ],
+      "disabled": true,
+      "name": "Review Slide",
+      "settings": {
+        "per_view_desktop": 4,
+        "per_view_mobile": 13,
+        "show_arrows": true,
+        "heading_alignment": "center",
+        "heading": "Customer Reviews",
+        "max_width": 1440,
+        "px_mobile": 16,
+        "px_desktop": 30,
+        "pt": 40,
+        "pb": 40,
+        "grid_gap_mobile": 10,
+        "grid_gap_desktop": 16,
+        "bgClr": "#e1f7ff",
+        "star_type": "normal",
+        "tp_active_bg": "#00b67a",
+        "tp_bg": "#dddddd",
+        "tp_color": "#ffffff",
+        "stars_color": "#e5a823",
+        "starsSize": 18,
+        "nameSize": 16,
+        "mnameSize": 14,
+        "nameClr": "#0b2239",
+        "textSize": 15,
+        "mtextSize": 13,
+        "textClr": "#0b2239"
+      }
+    },
+    "featured_blog_posts_8WKnbN": {
+      "type": "featured-blog-posts",
+      "blocks": {
+        "static-blog-title": {
+          "type": "_featured-blog-posts-title",
+          "name": "t:names.title",
+          "static": true,
+          "settings": {
+            "text": "<h3>{{ closest.blog.title }}<\/h3>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "center",
+            "type_preset": "h1",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "static-blog-post-card": {
+          "type": "_featured-blog-posts-card",
+          "name": "t:names.blog_card",
+          "static": true,
+          "settings": {
+            "alignment": "left",
+            "gap": 0,
+            "background_color": "#ffffff",
+            "border": "solid",
+            "border_width": 1,
+            "border_opacity": 12,
+            "border_color": "",
+            "border_radius": 14,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "image": {
+              "type": "_featured-blog-posts-image",
+              "static": true,
+              "settings": {
+                "image_ratio": "landscape",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 0
+              },
+              "blocks": {}
+            },
+            "title": {
+              "type": "_heading",
+              "name": "t:names.title",
+              "static": true,
+              "settings": {
                 "type_preset": "rte",
                 "font": "var(--font-body--family)",
                 "font_size": "1rem",
@@ -208,31 +1461,184 @@
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
+                "text": "<h4>{{ closest.article.title }}<\/h4>",
+                "read_only": false,
+                "alignment": "left",
+                "show_alignment": false,
+                "text_color": "",
+                "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
               },
               "blocks": {}
             },
-            "price_JQzVV4": {
-              "type": "price",
-              "name": "t:names.product_price",
+            "blog-post-info-text": {
+              "type": "_blog-post-info-text",
+              "name": "t:names.details",
+              "static": true,
               "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
+                "show_date": true,
+                "show_author": false,
+                "type_preset": "",
                 "alignment": "left",
+                "text_color": "",
+                "show_alignment": false,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "blog-post-description": {
+              "type": "_blog-post-description",
+              "name": "t:names.excerpt",
+              "disabled": true,
+              "static": true,
+              "settings": {
+                "type_preset": "rte",
                 "font": "var(--font-body--family)",
                 "font_size": "1rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
+                "wrap": "pretty",
+                "text_color": "{{ settings.color_palette.background }}",
+                "padding-block-start": 8,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": []
+        }
+      },
+      "name": "t:names.blog_posts_grid",
+      "settings": {
+        "blog": "news",
+        "show_all_blogs": true,
+        "blog_handles": "genshin-impact,honkai-star-rail,news,zenless-zone-zero",
+        "blog_kicker_text": "HOYO TOYS NEWS FEED",
+        "layout_type": "carousel",
+        "carousel_on_mobile": true,
+        "post_limit": 10,
+        "columns": 3,
+        "mobile_columns": "1",
+        "mobile_card_size": "78cqw",
+        "columns_gap": 16,
+        "rows_gap": 16,
+        "icons_style": "chevron",
+        "icons_shape": "circle",
+        "section_width": "page-width",
+        "gap": 12,
+        "background_color": "",
+        "padding-block-start": 48,
+        "padding-block-end": 58
+      }
+    },
+    "section_rawxFX": {
+      "type": "section",
+      "blocks": {
+        "group_xhmw9q": {
+          "type": "group",
+          "name": "t:names.group",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 6,
+            "width": "custom",
+            "custom_width": 20,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "toggle_overlay": true,
+            "overlay_color": "#90d1ff4d",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 10,
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 10,
+            "padding-block-end": 10,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "icon_m6yVKA": {
+              "type": "icon",
+              "name": "t:names.icon",
+              "settings": {
+                "icon": "box",
+                "width": 34,
+                "link": "",
+                "open_in_new_tab": false,
+                "icon_color": ""
+              },
+              "blocks": {}
+            },
+            "text_kNeBmC": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "<p>We Ship Worldwide<\/p>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-accent--family)",
+                "font_size": "0.875rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 6,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "text_WK886J": {
+              "type": "text",
+              "name": "t:names.text",
+              "settings": {
+                "text": "<p>Free Shipping Over $69.99<\/p>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "0.8125rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -242,36 +1648,453 @@
             }
           },
           "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
+            "icon_m6yVKA",
+            "text_kNeBmC",
+            "text_WK886J"
+          ]
+        },
+        "group_iHqj7n": {
+          "type": "group",
+          "name": "t:names.group",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 6,
+            "width": "custom",
+            "custom_width": 20,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "toggle_overlay": true,
+            "overlay_color": "#90d1ff4d",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 10,
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 10,
+            "padding-block-end": 10,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "icon_L4d6RN": {
+              "type": "icon",
+              "name": "t:names.icon",
+              "settings": {
+                "icon": "return",
+                "width": 34,
+                "link": "",
+                "open_in_new_tab": false,
+                "icon_color": ""
+              },
+              "blocks": {}
+            },
+            "text_8yQg4F": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "<p>30-Day Money-Back Guarantee<\/p>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-accent--family)",
+                "font_size": "0.875rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 6,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "text_XkebmC": {
+              "type": "text",
+              "name": "t:names.text",
+              "settings": {
+                "text": "<p>Satisfaction Guaranteed<\/p>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "0.8125rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "icon_L4d6RN",
+            "text_8yQg4F",
+            "text_XkebmC"
+          ]
+        },
+        "group_HryFTt": {
+          "type": "group",
+          "name": "t:names.group",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 6,
+            "width": "custom",
+            "custom_width": 20,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "toggle_overlay": true,
+            "overlay_color": "#90d1ff4d",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 10,
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 10,
+            "padding-block-end": 10,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "icon_g46HkA": {
+              "type": "icon",
+              "name": "t:names.icon",
+              "settings": {
+                "icon": "chat_bubble",
+                "width": 34,
+                "link": "",
+                "open_in_new_tab": false,
+                "icon_color": ""
+              },
+              "blocks": {}
+            },
+            "text_TbTY7D": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "<p>Customer Service<\/p>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-accent--family)",
+                "font_size": "0.875rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 6,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "text_fAj6DK": {
+              "type": "text",
+              "name": "t:names.text",
+              "settings": {
+                "text": "<p>Contact us at <strong>business@hoyotoys.com<\/strong><\/p>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "0.8125rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "icon_g46HkA",
+            "text_TbTY7D",
+            "text_fAj6DK"
+          ]
+        },
+        "group_YBeLPw": {
+          "type": "group",
+          "name": "t:names.group",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 6,
+            "width": "custom",
+            "custom_width": 20,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "toggle_overlay": true,
+            "overlay_color": "#90d1ff4d",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 10,
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 10,
+            "padding-block-end": 10,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "icon_wAqyWk": {
+              "type": "icon",
+              "name": "t:names.icon",
+              "settings": {
+                "icon": "lock",
+                "width": 34,
+                "link": "",
+                "open_in_new_tab": false,
+                "icon_color": ""
+              },
+              "blocks": {}
+            },
+            "text_rxEayD": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "<p>Secure Checkout<\/p>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-accent--family)",
+                "font_size": "0.875rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 6,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "text_DaL4bT": {
+              "type": "text",
+              "name": "t:names.text",
+              "settings": {
+                "text": "<p>Secure Checkout with credit cards & Paypal<\/p>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "0.8125rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "icon_wAqyWk",
+            "text_rxEayD",
+            "text_DaL4bT"
           ]
         }
       },
-      "name": "t:names.product_list",
+      "block_order": [
+        "group_xhmw9q",
+        "group_iHqj7n",
+        "group_HryFTt",
+        "group_YBeLPw"
+      ],
+      "disabled": true,
+      "name": "t:names.icons_with_text",
       "settings": {
-        "collection": "all",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
+        "content_direction": "row",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "space-between",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 20,
         "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 50,
+        "padding-block-end": 50
+      }
+    },
+    "section_Dbyrqf": {
+      "type": "section",
+      "blocks": {
+        "logo_xVU3my": {
+          "type": "logo",
+          "settings": {
+            "inverse": false,
+            "font": "heading",
+            "text_color": "",
+            "unit": "percent",
+            "percent_width": 100,
+            "pixel_height": 48,
+            "custom_mobile_size": false,
+            "unit_mobile": "percent",
+            "percent_width_mobile": 100,
+            "pixel_height_mobile": 120,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "logo_xVU3my"
+      ],
+      "disabled": true,
+      "name": "t:names.large_logo",
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
         "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "space-between",
+        "gap": 16,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 40,
+        "padding-block-end": 40
       }
     }
   },
   "order": [
-    "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "hoyo_comic_hero_main",
+    "hoyo_advantages_main",
+    "custom_pop_carousel_8zmpMe",
+    "product_list_PyjagJ",
+    "product_list_ixEeF7",
+    "product_list_MhCMGB",
+    "17884618605e2b9abb",
+    "hoyo_series_wall_main",
+    "review_slide_atxywg",
+    "featured_blog_posts_8WKnbN",
+    "section_rawxFX",
+    "section_Dbyrqf"
   ]
 }

@@ -80,4 +80,111 @@
       display: none;
     }
   }
+
+  /*
+    Primary -> secondary image cross-fade (0.5s opacity) on card hover.
+
+    The theme switches card images by scrolling the slideshow sideways, and its
+    slides carry no opacity/transition at all (snippets/slideshow-styles.liquid),
+    so the swap reads as a hard cut. Two overrides turn it into a cross-fade:
+      1. stack the slides in one grid cell -> nothing left to scroll, which also
+         makes the hover/fade timing independent of the slideshow JS;
+      2. content-visibility: visible -> the theme hides inactive slides with
+         content-visibility, which would otherwise cut the fade mid-transition.
+
+    Which slide is which comes from the .primary-image / .secondary-image classes
+    assigned in snippets/card-gallery.liquid. aria-hidden cannot be used here:
+    slideshow.js re-stamps it from IntersectionObserver visibility, and two
+    stacked slides both count as visible.
+  */
+  @media (hover: hover) and (pointer: fine) {
+    .product-card__content slideshow-slides {
+      display: grid;
+      grid-template-areas: 'stack';
+    }
+
+    .product-card__content slideshow-slides > slideshow-slide {
+      grid-area: stack;
+      width: 100%;
+      opacity: 0;
+      visibility: hidden;
+      content-visibility: visible;
+      /* visibility 的切换必须"延后到淡出结束"才生效,否则那张图会在淡出中途直接消失;
+         反向(进入)时用 0s 让它立刻可见,再交给 opacity 淡入。
+         这样静止时每张卡只有一张图参与绘制(拖滚动条时,一帧新进来几排卡片的绘制量直接减半)。 */
+      transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+    }
+
+    .product-card__content slideshow-slides > slideshow-slide.primary-image {
+      opacity: 1;
+      visibility: visible;
+      z-index: 1;
+      transition: opacity 0.5s ease, visibility 0s linear 0s;
+    }
+
+    /* z-index instead of DOM order: the slideshow JS reorders slides when looping */
+    .product-card__content slideshow-slides > slideshow-slide.secondary-image {
+      z-index: 2;
+    }
+
+    /*
+      只有卡片确实存在第二张图时才隐藏主图。
+      :has(.secondary-image) 就是那个判断:card-gallery.liquid 只给"非隐藏"的幻灯片分配
+      role 类,而主题会把"挂在变体上的图"(除第一张外)全部标成 hidden —— 所以对于
+      "除主图外全是变体图"的商品,根本没有 secondary-image,悬停时若不判断就会
+      把主图淡出、又没有第二张顶上,整张卡变成空白。
+    */
+    .product-card:has(.secondary-image):hover
+      .product-card__content
+      slideshow-slides
+      > slideshow-slide.primary-image {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+    }
+
+    .product-card:hover .product-card__content slideshow-slides > slideshow-slide.secondary-image {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.5s ease, visibility 0s linear 0s;
+    }
+
+    /* Onboarding placeholders (theme editor) are not role-tagged, keep them visible */
+    .product-card[data-placeholder] .product-card__content slideshow-slides > slideshow-slide {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  /*
+    Hover ring (2px #4f9fef).
+
+    Drawn as an overlay pseudo-element rather than `border` on purpose:
+      - a real border would shrink the content box by 2px, so the image and text
+        would jump on every hover;
+      - .product-card__content already has position: relative (base.css), so no
+        new positioning context is introduced;
+      - the theme's own hover effect (transform/box-shadow on .product-card)
+        keeps working untouched.
+    .product-grid__card clips overflow, so the ring sits at inset: 0 and inherits
+    the card's border-radius.
+  */
+  @media (hover: hover) and (pointer: fine) {
+    .product-card__content::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      /* Above both slides: they use z-index 1 (primary) and 2 (secondary) for the
+         cross-fade, so the ring has to outrank them or the image clips its top half. */
+      z-index: 3;
+      border: 2px solid transparent;
+      border-radius: inherit;
+      pointer-events: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .product-card:hover .product-card__content::after {
+      border-color: #4f9fef;
+    }
+  }
 {% endstylesheet %}

@@ -164,6 +164,23 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /*
+    账户图标的视觉尺寸补偿。
+
+    背景:购物车图标是 Bootstrap 的 bi-cart3 —— 图形几乎占满 16x16 格子(横向 0->16);
+    账户图标是 bi-person —— 人形本身只占中间一块(横向约 5->11,高度约 13)。
+    两者 viewBox 都是 16x16、外层尺寸规则也一致,所以大小差异来自"图形在格子里的占比"。
+
+    按高度对齐:person 约 13 格、cart 约 15 格 -> 放大 1.15 倍即可等高;
+    宽度仍比购物车窄(人形本来就窄,强行拉宽会显得笨重)。
+
+    ⚠ 这个值是针对 Bootstrap 的 person 图标调的。将来若更换账户图标,
+    需要重新评估此值(或直接删掉这条规则)。
+  */
+  .account-button__icon {
+    scale: 1.15;
+  }
+
   shopify-account {
     --shopify-account-font-heading: var(--font-heading--family);
     --shopify-account-font-heading-weight: var(--font-heading--weight);
@@ -187,6 +204,29 @@
       align-items: center;
       /* Match the line height of the other buttons */
       line-height: normal;
+    }
+  }
+
+
+  /* Shopify's shopify-account component hard-codes the desktop dialog to
+     inset-inline-end: var(--app-page-spacing) — pinned to the viewport edge — and exposes
+     no horizontal position variable of its own. So on screens wider than the page
+     container the dialog drifts away from the account button.
+
+     The component renders <dialog class="dialog" part="dialog">, and outer unlayered
+     styles outrank its own @layer rules, so the horizontal inset is overridden here with
+     the offset measured from the account button in header.js (innerWidth - button.right).
+     The clamp keeps the 360px panel fully on screen when the button sits far from the
+     right edge; with no measurement it falls back to the component default.
+
+     Desktop only: below 751px the component swaps to a bottom drawer (inset: auto 0 0). */
+  @media screen and (min-width: 751px) {
+    shopify-account::part(dialog) {
+      inset-inline-end: clamp(
+        var(--app-page-spacing, 20px),
+        var(--account-dialog-right, var(--app-page-spacing, 20px)),
+        calc(100vw - 380px)
+      );
     }
   }
 

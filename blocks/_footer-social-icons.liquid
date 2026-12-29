@@ -19,6 +19,86 @@
       justify-content: flex-start;
     }
   }
+
+  /* 品牌色社媒图标:圆底 + 白色图标,按链接域名匹配平台 */
+  .social-icons__wrapper a {
+    display: grid !important;
+    place-items: center;
+    flex: 0 0 auto !important;          /* 不被 flex 容器拉伸 */
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 50% !important;
+    color: #fff !important;
+    background: rgb(255 255 255 / 0.12);
+    transition: translate 0.2s ease, filter 0.2s ease;
+  }
+
+  /* 图标尺寸:店主指定 22px（圆底仍为 40px） */
+  .social-icons__wrapper a svg,
+  .social-icons__wrapper a img {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .social-icons__wrapper a[href*='facebook.com'] {
+    background: #1877f2;
+  }
+
+  .social-icons__wrapper a[href*='instagram.com'] {
+    background: linear-gradient(45deg, #f58529 0%, #dd2a7b 50%, #8134af 100%);
+  }
+
+  .social-icons__wrapper a[href*='youtube.com'],
+  .social-icons__wrapper a[href*='youtu.be'] {
+    background: #ff0000;
+  }
+
+  .social-icons__wrapper a[href*='tiktok.com'] {
+    background: #010101;
+  }
+
+  .social-icons__wrapper a[href*='threads.net'],
+  .social-icons__wrapper a[href*='threads.com'] {
+    background: #000000;
+  }
+
+  .social-icons__wrapper a:hover {
+    translate: 0 -2px;
+    filter: brightness(1.08);
+  }
+
+  /* 圆间距:清掉主题的负外边距,统一间距 */
+  .social-icons__wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-block-start: 24px !important;   /* 与上方邮箱框拉开距离 */
+    margin-inline-start: 0 !important;     /* 左对齐 */
+    padding-inline-start: 0 !important;
+  }
+
+  /* 真正被排布的是这层 div(里面才是 <a>),间距写在这里才有效 */
+  .social-icons__wrapper > .social-icons__icon-wrapper {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    gap: 10px;
+  }
+
+  .social-icons__wrapper > .social-icons__icon-wrapper + .social-icons__icon-wrapper {
+    margin-inline-start: 10px !important;
+  }
+
+  /* 店主指定 */
+  .social-icons__wrapper > .social-icons__icon-wrapper > a {
+    margin-left: 20px !important;
+    margin-top: -25px !important;
+    margin-right: 0 !important;
+    margin-bottom: 0 !important;
+  }
 {% endstylesheet %}
 
 {% schema %}

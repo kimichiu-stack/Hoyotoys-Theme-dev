@@ -1,6 +1,12 @@
 
 
-<div>
+{%- comment -%}
+  加 class 的唯一目的:让 base.css 能在"这个区块渲染为空"时用
+  .custom-liquid:not(:has(*)) { display: none } 把它整个摘掉。
+  这个外壳 <div> 是无条件输出的,而它所在的 group 是 flex + gap,
+  空的外壳即使高度为 0 也会前后各撑出一个 gap,在页面上留下空带。
+{%- endcomment -%}
+<div class="custom-liquid">
   {{ block.settings.custom_liquid }}
 </div>
 

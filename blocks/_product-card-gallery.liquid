@@ -2,6 +2,39 @@
 
 {% assign product = closest.product %}
 
+{%- liquid
+  # ---------------------------------------------------------------------------
+  # 卡片徽标的判定(提前到 children 之前,因为 Preorder 徽标要渲染进画廊内部)
+  #
+  # Preorder 徽标:**商品图左下角**。
+  #   它渲染在 `children` 里(即 .card-gallery 内部,而 .card-gallery 是
+  #   position: relative),并带主题自带的 .product-badges--bottom-left 修饰类,
+  #   所以 inset 直接来自 snippets/product-badges-styles.liquid 的那套公式,
+  #   与折扣 / 售罄徽标同一套 token,不用手写数值。
+  # NEW 徽标:位置保持原样(左上角,锚在 .product-card__content 上),
+  #   这样本次改动只影响 Preorder 一个标签。
+  # ---------------------------------------------------------------------------
+  assign card_badges_preorder = false
+  assign card_badges_new = false
+
+  unless product == blank
+    for tag in product.tags
+      assign card_badges_tag = tag | handleize
+      if card_badges_tag == 'preorder'
+        assign card_badges_preorder = true
+        break
+      endif
+    endfor
+
+    assign card_badges_now = 'now' | date: '%s' | plus: 0
+    assign card_badges_created = product.created_at | date: '%s' | plus: 0
+    assign card_badges_age = card_badges_now | minus: card_badges_created
+    if card_badges_age < 604800
+      assign card_badges_new = true
+    endif
+  endunless
+-%}
+
 {% capture children %}
   {% unless product == blank %}
     {%- if product.available == false or product.compare_at_price > product.price -%}
@@ -20,8 +53,9 @@
         >
           {%- if product.available == false -%}
             {{ 'content.product_badge_sold_out' | t }}
-          {%- elsif product.compare_at_price > product.price -%}
-            {{ 'content.product_badge_sale' | t }}
+            {%- elsif product.compare_at_price > product.price -%}
+        {%- assign percent = product.compare_at_price | minus:product.price | times: 100 | divided_by:product.compare_at_price | round -%}
+-{{ percent | divided_by: 5.0 | round | times: 5 }}%
           {%- endif -%}
         </div>
       </div>
@@ -29,10 +63,27 @@
     {% if product.available and settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add', product: product, section_id: section.id, shared_form: true %}
     {% endif %}
+
+    {%- if card_badges_preorder or card_badges_new -%}
+      {% # 卡片徽标:统一放商品图左下角;NEW 在前,Pre-order 在后(2026-10-17) %}
+      <div
+        class="product-badges product-badges--bottom-left product-card__badges"
+        style="--badge-border-radius: {{ settings.badge_corner_radius }}px; flex-direction: column; align-items: flex-start; row-gap: 6px;"
+      >
+        {%- if card_badges_new -%}
+          <span class="badge badge--new">New</span>
+        {%- endif -%}
+        {%- if card_badges_preorder -%}
+          <span class="badge badge--preorder">Pre-order</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
   {% endunless %}
 {% endcapture %}
 
 {% render 'card-gallery', children: children %}
+
+
 
 {% # Title for the zoomed out grid view %}
 <h3 class="product-grid-view-zoom-out--details">

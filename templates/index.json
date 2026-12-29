@@ -5,7 +5,7 @@
       "settings": {
         "badge_text": "NEW DROP",
         "heading": "HOYO TOYS",
-        "heading_highlight": "ANIME MERCH",
+        "heading_highlight": "GAME MERCH",
         "subheading": "Officially licensed merchandise from Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and more.",
         "primary_label": "SHOP NOW",
         "primary_link": "\/collections\/all",
@@ -16,7 +16,6 @@
         "image_caption": "Aurora Party Series",
         "image_badge_text": "LIMITED",
         "image_link": "\/collections\/genshin-impact-merchandise",
-        "accessibility_label": "Featured campaign",
         "image_2": "shopify:\/\/shop_images\/Honkai_Star_Rail_Straight_Fire_Unreal_Banger_Sparkle_Sparxie_Series_Merchandise.png",
         "caption_2": "Sparkle Series",
         "badge_2": "NEW",
@@ -24,7 +23,8 @@
         "image_3": "shopify:\/\/shop_images\/Zenless_Zone_Zero_Merchandise_-_HoYo_Toys_-_M.png",
         "caption_3": "Zenless Zone Zero",
         "badge_3": "HOT",
-        "link_3": "\/collections\/zenless-zone-zero-merchandise"
+        "link_3": "\/collections\/zenless-zone-zero-merchandise",
+        "accessibility_label": "Featured campaign"
       }
     },
     "hoyo_advantages_main": {

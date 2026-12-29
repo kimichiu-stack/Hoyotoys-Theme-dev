@@ -8,10 +8,10 @@
         "announcement_BxgCk9": {
           "type": "_announcement",
           "settings": {
-            "text": "✨ <strong>Free Shipping Over $69.99!</strong>",
+            "text": "✨ <strong>Free Shipping Over $69.99!<\/strong>",
             "link": "",
             "button_text": "Shop Now",
-            "button_link": "shopify://collections/all",
+            "button_link": "shopify:\/\/collections\/all",
             "font": "var(--font-body--family)",
             "font_size": "0.875rem",
             "weight": "",
@@ -42,7 +42,7 @@
       "disabled": true,
       "name": "Countdown",
       "settings": {
-        "custom_liquid": "<!-- 圣诞倒计时组件 (精致小巧版) -->\n<div class=\"xmas-countdown-wrap\">\n  <div class=\"xmas-text\">\n    🎄 CHRISTMAS SALE ENDS ✨\n  </div>\n  <div class=\"xmas-timer\" id=\"xmas-timer\">\n    <div class=\"xmas-unit\">\n      <div class=\"xmas-box\" id=\"xmas-d\">00</div>\n      <span class=\"xmas-label\">DAYS</span>\n    </div>\n    <span class=\"xmas-colon\">:</span>\n    <div class=\"xmas-unit\">\n      <div class=\"xmas-box\" id=\"xmas-h\">00</div>\n      <span class=\"xmas-label\">HRS</span>\n    </div>\n    <span class=\"xmas-colon\">:</span>\n    <div class=\"xmas-unit\">\n      <div class=\"xmas-box\" id=\"xmas-m\">00</div>\n      <span class=\"xmas-label\">MIN</span>\n    </div>\n    <span class=\"xmas-colon\">:</span>\n    <div class=\"xmas-unit\">\n      <div class=\"xmas-box xmas-box-highlight\" id=\"xmas-s\">00</div>\n      <span class=\"xmas-label\">SEC</span>\n    </div>\n  </div>\n</div>\n\n<style>\n  .xmas-countdown-wrap {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    flex-wrap: nowrap;\n    gap: 12px; /* 整体间距缩小 */\n    padding: 10px 16px; /* 上下内边距缩小 */\n    font-family: 'Inter', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n    color: #0F2A3F;\n    background: linear-gradient(180deg, #F8FCFD 0%, #EBF4F8 100%);\n    border: 1px solid rgba(180, 210, 225, 0.4);\n    border-radius: 8px; /* 圆角稍微收敛一点 */\n    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);\n  }\n  \n  .xmas-text {\n    font-size: 12px; /* 标题字体略微缩小 */\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    text-transform: uppercase;\n    white-space: nowrap;\n    color: #0F2A3F;\n    display: flex;\n    align-items: center;\n    gap: 6px;\n  }\n  \n  .xmas-timer {\n    display: flex;\n    align-items: flex-start;\n    gap: 6px; /* 数字之间的间距缩小 */\n  }\n  \n  .xmas-unit {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 4px; /* 数字和下方标签的间距缩小 */\n  }\n  \n  /* 核心修改：缩小数字框尺寸 */\n  .xmas-box {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    min-width: 30px; /* 原来是40px */\n    height: 30px; /* 原来是40px */\n    padding: 0 6px;\n    border-radius: 4px; /* 圆角变小 */\n    background: #ffffff;\n    border: 1px solid rgba(180, 210, 225, 0.6);\n    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.04);\n    color: #0F2A3F;\n    font-size: 13px; /* 数字字号缩小 */\n    font-weight: 800;\n    font-variant-numeric: tabular-nums;\n  }\n  \n  .xmas-box-highlight {\n    background: #0F2A3F; \n    color: #ffffff;\n    border-color: #0F2A3F;\n    box-shadow: 0 3px 10px rgba(15, 42, 63, 0.15);\n  }\n  \n  .xmas-label {\n    font-size: 8px; /* 标签字变小 */\n    font-weight: 700;\n    line-height: 1;\n    letter-spacing: 0.08em;\n    text-transform: uppercase;\n    color: #6A8A9F;\n  }\n  \n  .xmas-colon {\n    align-self: flex-start;\n    padding-top: 9px; /* 跟着框变小，冒号位置往上提 */\n    color: #A1C6DD;\n    font-size: 13px;\n    font-weight: 800;\n  }\n\n  /* 手机端适配（尺寸进一步缩小） */\n  @media screen and (max-width: 749px) {\n    .xmas-countdown-wrap {\n      gap: 8px;\n      padding: 8px 10px;\n    }\n    .xmas-text {\n      font-size: 10px;\n    }\n    .xmas-timer { gap: 3px; }\n    .xmas-box {\n      min-width: 24px; /* 手机上更小 */\n      height: 24px;\n      padding: 0 4px;\n      border-radius: 3px;\n      font-size: 11px;\n    }\n    .xmas-label { font-size: 7px; }\n    .xmas-colon {\n      padding-top: 6px;\n      font-size: 11px;\n    }\n  }\n</style>\n\n<script>\n  (function() {\n    // 美国市场：美东时间 2026年12月25日 00:00:00 (EST = UTC-5，对应 UTC 时间为 25日 05:00:00)\n    const deadline = Date.UTC(2026, 11, 25, 5, 0, 0);\n\n    const elD = document.getElementById('xmas-d');\n    const elH = document.getElementById('xmas-h');\n    const elM = document.getElementById('xmas-m');\n    const elS = document.getElementById('xmas-s');\n\n    let timerInterval;\n\n    function updateTimer() {\n      const now = new Date().getTime();\n      const distance = deadline - now;\n\n      if (distance <= 0) {\n        elD.innerText = \"00\"; elH.innerText = \"00\"; elM.innerText = \"00\"; elS.innerText = \"00\";\n        clearInterval(timerInterval);\n        return;\n      }\n\n      const days = Math.floor(distance / (1000 * 60 * 60 * 24));\n      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));\n      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));\n      const seconds = Math.floor((distance % (1000 * 60)) / 1000);\n\n      elD.innerText = String(days).padStart(2, '0');\n      elH.innerText = String(hours).padStart(2, '0');\n      elM.innerText = String(minutes).padStart(2, '0');\n      elS.innerText = String(seconds).padStart(2, '0');\n    }\n\n    updateTimer();\n    timerInterval = setInterval(updateTimer, 1000);\n  })();\n</script>",
+        "custom_liquid": "<!-- 圣诞倒计时组件 (精致小巧版) -->\n<div class=\"xmas-countdown-wrap\">\n  <div class=\"xmas-text\">\n    🎄 CHRISTMAS SALE ENDS ✨\n  <\/div>\n  <div class=\"xmas-timer\" id=\"xmas-timer\">\n    <div class=\"xmas-unit\">\n      <div class=\"xmas-box\" id=\"xmas-d\">00<\/div>\n      <span class=\"xmas-label\">DAYS<\/span>\n    <\/div>\n    <span class=\"xmas-colon\">:<\/span>\n    <div class=\"xmas-unit\">\n      <div class=\"xmas-box\" id=\"xmas-h\">00<\/div>\n      <span class=\"xmas-label\">HRS<\/span>\n    <\/div>\n    <span class=\"xmas-colon\">:<\/span>\n    <div class=\"xmas-unit\">\n      <div class=\"xmas-box\" id=\"xmas-m\">00<\/div>\n      <span class=\"xmas-label\">MIN<\/span>\n    <\/div>\n    <span class=\"xmas-colon\">:<\/span>\n    <div class=\"xmas-unit\">\n      <div class=\"xmas-box xmas-box-highlight\" id=\"xmas-s\">00<\/div>\n      <span class=\"xmas-label\">SEC<\/span>\n    <\/div>\n  <\/div>\n<\/div>\n\n<style>\n  .xmas-countdown-wrap {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    flex-wrap: nowrap;\n    gap: 12px; \/* 整体间距缩小 *\/\n    padding: 10px 16px; \/* 上下内边距缩小 *\/\n    font-family: 'Inter', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n    color: #0F2A3F;\n    background: linear-gradient(180deg, #F8FCFD 0%, #EBF4F8 100%);\n    border: 1px solid rgba(180, 210, 225, 0.4);\n    border-radius: 8px; \/* 圆角稍微收敛一点 *\/\n    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);\n  }\n  \n  .xmas-text {\n    font-size: 12px; \/* 标题字体略微缩小 *\/\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    text-transform: uppercase;\n    white-space: nowrap;\n    color: #0F2A3F;\n    display: flex;\n    align-items: center;\n    gap: 6px;\n  }\n  \n  .xmas-timer {\n    display: flex;\n    align-items: flex-start;\n    gap: 6px; \/* 数字之间的间距缩小 *\/\n  }\n  \n  .xmas-unit {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 4px; \/* 数字和下方标签的间距缩小 *\/\n  }\n  \n  \/* 核心修改：缩小数字框尺寸 *\/\n  .xmas-box {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    min-width: 30px; \/* 原来是40px *\/\n    height: 30px; \/* 原来是40px *\/\n    padding: 0 6px;\n    border-radius: 4px; \/* 圆角变小 *\/\n    background: #ffffff;\n    border: 1px solid rgba(180, 210, 225, 0.6);\n    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.04);\n    color: #0F2A3F;\n    font-size: 13px; \/* 数字字号缩小 *\/\n    font-weight: 800;\n    font-variant-numeric: tabular-nums;\n  }\n  \n  .xmas-box-highlight {\n    background: #0F2A3F; \n    color: #ffffff;\n    border-color: #0F2A3F;\n    box-shadow: 0 3px 10px rgba(15, 42, 63, 0.15);\n  }\n  \n  .xmas-label {\n    font-size: 8px; \/* 标签字变小 *\/\n    font-weight: 700;\n    line-height: 1;\n    letter-spacing: 0.08em;\n    text-transform: uppercase;\n    color: #6A8A9F;\n  }\n  \n  .xmas-colon {\n    align-self: flex-start;\n    padding-top: 9px; \/* 跟着框变小，冒号位置往上提 *\/\n    color: #A1C6DD;\n    font-size: 13px;\n    font-weight: 800;\n  }\n\n  \/* 手机端适配（尺寸进一步缩小） *\/\n  @media screen and (max-width: 749px) {\n    .xmas-countdown-wrap {\n      gap: 8px;\n      padding: 8px 10px;\n    }\n    .xmas-text {\n      font-size: 10px;\n    }\n    .xmas-timer { gap: 3px; }\n    .xmas-box {\n      min-width: 24px; \/* 手机上更小 *\/\n      height: 24px;\n      padding: 0 4px;\n      border-radius: 3px;\n      font-size: 11px;\n    }\n    .xmas-label { font-size: 7px; }\n    .xmas-colon {\n      padding-top: 6px;\n      font-size: 11px;\n    }\n  }\n<\/style>\n\n<script>\n  (function() {\n    \/\/ 美国市场：美东时间 2026年12月25日 00:00:00 (EST = UTC-5，对应 UTC 时间为 25日 05:00:00)\n    const deadline = Date.UTC(2026, 11, 25, 5, 0, 0);\n\n    const elD = document.getElementById('xmas-d');\n    const elH = document.getElementById('xmas-h');\n    const elM = document.getElementById('xmas-m');\n    const elS = document.getElementById('xmas-s');\n\n    let timerInterval;\n\n    function updateTimer() {\n      const now = new Date().getTime();\n      const distance = deadline - now;\n\n      if (distance <= 0) {\n        elD.innerText = \"00\"; elH.innerText = \"00\"; elM.innerText = \"00\"; elS.innerText = \"00\";\n        clearInterval(timerInterval);\n        return;\n      }\n\n      const days = Math.floor(distance \/ (1000 * 60 * 60 * 24));\n      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) \/ (1000 * 60 * 60));\n      const minutes = Math.floor((distance % (1000 * 60 * 60)) \/ (1000 * 60));\n      const seconds = Math.floor((distance % (1000 * 60)) \/ 1000);\n\n      elD.innerText = String(days).padStart(2, '0');\n      elH.innerText = String(hours).padStart(2, '0');\n      elM.innerText = String(minutes).padStart(2, '0');\n      elS.innerText = String(seconds).padStart(2, '0');\n    }\n\n    updateTimer();\n    timerInterval = setInterval(updateTimer, 1000);\n  })();\n<\/script>",
         "background_color": "",
         "section_width": "full-width",
         "padding-block-start": 0,
@@ -67,15 +67,16 @@
           "static": true,
           "settings": {
             "menu": "mega-menu",
-            "background_color": "#0b2239",
+            "background_color": "{{ settings.color_palette.foreground }}",
             "text_color": "#f6fdff",
             "type_font_primary_size": "1rem",
             "menu_font_style": "inverse",
             "type_font_primary_link": "accent",
             "type_case_primary_link": "none",
             "menu_style": "mega_panel",
-            "featured_products_aspect_ratio": "4 / 5",
-            "featured_collections_aspect_ratio": "16 / 9",
+            "mobile_menu_style": "collection_images",
+            "featured_products_aspect_ratio": "4 \/ 5",
+            "featured_collections_aspect_ratio": "16 \/ 9",
             "image_border_radius": 0,
             "navigation_bar": false,
             "background_color_navigation_bar": "#0b2239",
@@ -83,8 +84,7 @@
             "drawer_accordion": true,
             "drawer_accordion_expand_first": true,
             "drawer_dividers": false,
-            "drawer_divider_color": "",
-            "mobile_menu_style": "featured_products"
+            "drawer_divider_color": ""
           },
           "blocks": {}
         }
@@ -98,7 +98,7 @@
         "menu_row": "bottom",
         "customer_account_menu": "customer-account-main-menu",
         "show_search": true,
-        "search_position": "center",
+        "search_position": "right",
         "search_row": "top",
         "show_country": false,
         "country_selector_style": true,

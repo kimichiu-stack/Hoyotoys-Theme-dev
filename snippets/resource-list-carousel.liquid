@@ -73,37 +73,7 @@
   }
 
   @container resource-list-carousel (max-width: 749px) {
-  
-  /*
-   * Frosted-glass arrows, matching the product media gallery control.
-   *
-   * The theme paints shape-circle controls with the primary button colour
-   * (a light blue) and a WHITE glyph, so changing the background alone would hide
-   * the glyph on the resulting light surface. The glyph goes dark here for the same
-   * reason as on the product page.
-   *
-   * No hover translate: this carousel carries `animate-arrows`, and the theme animates
-   * `transform` on hover — mixing the two caused the wobble fixed on the product page.
-   */
-  .resource-list__carousel slideshow-arrows .slideshow-control.slideshow-control--shape-circle {
-    background-color: rgb(197 197 197 / 30%);
-    color: var(--color-foreground);
-    border: 1px solid rgb(var(--color-white-rgb) / 0.35);
-    -webkit-backdrop-filter: blur(4px) saturate(170%) brightness(1.45);
-    backdrop-filter: blur(4px) saturate(170%) brightness(1.45);
-    box-shadow:
-      inset 0 1.3px 1px -0.5px rgb(var(--color-white-rgb) / 0.7),
-      inset 0 -1.3px 1px -0.5px rgb(var(--color-white-rgb) / 0.32),
-      inset 0 0 8px rgb(var(--color-white-rgb) / 0.07),
-      0 2px 7px rgb(0 0 0 / 0.28);
-  }
-
-  .resource-list__carousel slideshow-arrows .slideshow-control.slideshow-control--shape-circle:hover {
-    background-color: rgb(197 197 197 / 50%);
-  }
-
-
-  .resource-list__carousel .resource-list__slide {
+    .resource-list__carousel .resource-list__slide {
       --slide-width: clamp(150px, var(--mobile-card-size, 60cqw), var(--slide-width-max));
     }
   }
@@ -158,6 +128,35 @@
   .resource-list__carousel slideshow-arrows {
     padding-inline: var(--util-page-margin-offset);
   }
+
+  /*
+   * Frosted-glass arrows, matching the product media gallery control.
+   *
+   * The theme paints shape-circle controls with the primary button colour
+   * (a light blue) and a WHITE glyph, so changing the background alone would hide
+   * the glyph on the resulting light surface. The glyph goes dark here for the same
+   * reason as on the product page.
+   *
+   * No hover translate: this carousel carries `animate-arrows`, and the theme animates
+   * `transform` on hover — mixing the two caused the wobble fixed on the product page.
+   */
+  .resource-list__carousel slideshow-arrows .slideshow-control.slideshow-control--shape-circle {
+    background-color: rgb(197 197 197 / 30%);
+    color: var(--color-foreground);
+    border: 1px solid rgb(var(--color-white-rgb) / 0.35);
+    -webkit-backdrop-filter: blur(4px) saturate(170%) brightness(1.45);
+    backdrop-filter: blur(4px) saturate(170%) brightness(1.45);
+    box-shadow:
+      inset 0 1.3px 1px -0.5px rgb(var(--color-white-rgb) / 0.7),
+      inset 0 -1.3px 1px -0.5px rgb(var(--color-white-rgb) / 0.32),
+      inset 0 0 8px rgb(var(--color-white-rgb) / 0.07),
+      0 2px 7px rgb(0 0 0 / 0.28);
+  }
+
+  .resource-list__carousel slideshow-arrows .slideshow-control.slideshow-control--shape-circle:hover {
+    background-color: rgb(197 197 197 / 50%);
+  }
+
 
   .resource-list__carousel .resource-list__slide {
     width: var(--slide-width);

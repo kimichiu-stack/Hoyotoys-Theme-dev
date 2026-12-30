@@ -2,7 +2,7 @@
    HoYo Toys — "Silicon Mist" Design System (phase 1: global skin layer)
    --------------------------------------------------------------------------
    漫画波普 / 新粗野主义视觉层：粗描边 + 硬投影 + 半调网点 + 纸纹底
-   色系 Silicon Mist: #78DBFF #91E2FF #B4EBFF #E1F7FF #F6FDFF
+   色系 Silicon Mist: #56B0F2 #91E2FF #B4EBFF #E1F7FF #F6FDFF
    衍生墨色: ink #0B2239 / ink-deep #06304D / ink-soft #33546E / blue-deep #0E6EA8
    加载顺序：位于 base.css 之后（见 snippets/stylesheets.liquid）
    所有数值与 design-system/tokens.css 保持同源。
@@ -10,7 +10,7 @@
 
 :root {
   /* ---- Silicon Mist 主色阶 ---- */
-  --sm-500: #78DBFF;
+  --sm-500: #56B0F2;
   --sm-400: #91E2FF;
   --sm-300: #B4EBFF;
   --sm-200: #E1F7FF;

@@ -833,7 +833,7 @@
                 "input_border_color": "#0B2239",
                 "input_type_preset": "paragraph",
                 "style_class": "button",
-                "custom_button_background": "#78DBFF",
+                "custom_button_background": "#56B0F2",
                 "custom_button_text": "#0B2239",
                 "custom_button_border": "#0B2239",
                 "link_text_color": "",
@@ -909,7 +909,7 @@
       "name": "t:names.divider_section",
       "settings": {
         "background_color": "#0B2239",
-        "divider_color": "#78DBFF",
+        "divider_color": "#56B0F2",
         "section_width": "full-width",
         "thickness": 1,
         "corner_radius": "square",

@@ -2260,7 +2260,7 @@
         "type": "color",
         "id": "hoyo_color_primary",
         "label": "主色（按钮底 / 强调）",
-        "default": "#78DBFF"
+        "default": "#56B0F2"
       },
       {
         "type": "color",
@@ -2322,7 +2322,7 @@
         "type": "color",
         "id": "hoyo_shadow_card_color",
         "label": "卡片硬投影颜色（商品卡 / 海报框 / 卖点卡 / 系列卡）",
-        "default": "#78DBFF"
+        "default": "#56B0F2"
       },
       {
         "type": "color",

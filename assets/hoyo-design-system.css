@@ -69,19 +69,19 @@ body {
 }
 
 /* ==========================================================================
-   2. 公告条：亮蓝底 + 墨色文字 + 胶囊 CTA（对应参考站黄色顶条）
+   2. 公告条：亮蓝底 + 白色文字 + 胶囊 CTA（对应参考站黄色顶条）
    ========================================================================== */
 .announcement-bar {
   background-color: var(--sm-500) !important;
-  color: var(--ink) !important;
+  color: #fff !important;
   border-bottom: var(--hoyo-border) !important;
 }
 
 .announcement-bar .text-block,
 .announcement-bar__slide {
-  --color: var(--ink) !important;
-  --color-rgb: 11 34 57 !important;
-  color: var(--ink) !important;
+  --color: #fff !important;
+  --color-rgb: 255 255 255 !important;
+  color: #fff !important;
   font-weight: 700;
 }
 
@@ -277,7 +277,7 @@ body {
   border: var(--hoyo-border);
   border-radius: 10px;
   background: var(--sm-500);
-  color: var(--ink);
+  color: #fff;
   box-shadow: var(--hoyo-shadow-btn);
   font-family: var(--font-heading--family, Inter, sans-serif);
   font-size: 14px;
@@ -295,7 +295,7 @@ body {
 }
 
 .hoyo-btn:hover {
-  background: var(--sm-400);
+  background: var(--blue-deep);
   transform: translateY(-1px);
   box-shadow: var(--hoyo-shadow-btn-hover);
 }
